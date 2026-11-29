@@ -11857,15 +11857,6 @@ end
         end
 
         local function findAndSetSword()
-            local backpack = player:FindFirstChild("Backpack")
-            if backpack then
-                for _, item in ipairs(backpack:GetChildren()) do
-                    if item:IsA("Tool") and item.Name == TTN then
-                        setGrip(item)
-                    end
-                end
-            end
-
             local character = player.Character
             if character then
                 for _, item in ipairs(character:GetChildren()) do
@@ -11889,13 +11880,6 @@ end
                 end
             end))
         end
-
-        local backpack = player:WaitForChild("Backpack")
-        table.insert(spawntrapconnections, backpack.ChildAdded:Connect(function(child)
-            if child:IsA("Tool") and child.Name == TTN then
-                setGrip(child)
-            end
-        end))
 
         table.insert(spawntrapconnections, player.CharacterAdded:Connect(setupListeners))
 
@@ -15461,7 +15445,7 @@ end)
 task.wait(3)
 
 local AU = {
-    ["philippinesBraxy123"] = true,
+    ["philippinesbraxy123"] = true,
     ["abayanjanzkie123"] = true,
 	["jrandpogisiya"] = true,
     ["XXveyet"] = true,
