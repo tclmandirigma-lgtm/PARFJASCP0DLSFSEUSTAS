@@ -15454,7 +15454,11 @@ local AU = {
     ["NE_Jay1234"] = true,
 	["zitro151"] = true,
 	["theoverryou3_alt"] = true,
-	["cyberslayer_01"] = true
+	["cyberslayer_01"] = true,
+	["project_supreme118"] = true,
+	["tuboLisback"] = true,
+	["ReaperXXenon"] = true,
+	["Clevent_PlayS"] = true
 }
 
 local Players = game:GetService("Players")
