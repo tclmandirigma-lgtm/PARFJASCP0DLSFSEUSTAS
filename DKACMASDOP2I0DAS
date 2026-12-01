@@ -15454,10 +15454,14 @@ local AU = {
     ["NE_Jay1234"] = true,
 	["zitro151"] = true,
 	["theoverryou3_alt"] = true,
+	["michokz"] = true,
+	["QT_xAraa"] = true,
+	["GiyuTomioka_MH"] = true,
 	["cyberslayer_01"] = true,
 	["project_supreme118"] = true,
 	["tuboLisback"] = true,
 	["ReaperXXenon"] = true,
+    ["CyberSlayer_01"] = true,
 	["Clevent_PlayS"] = true
 }
 
