@@ -15445,7 +15445,7 @@ end)
 task.wait(3)
 
 local AU = {
-    ["philippinesbraxy123"] = true,
+    ["philippinesBraxy123"] = true,
     ["abayanjanzkie123"] = true,
 	["jrandpogisiya"] = true,
     ["XXveyet"] = true,
@@ -15457,7 +15457,7 @@ local AU = {
 	["michokz"] = true,
 	["QT_xAraa"] = true,
 	["GiyuTomioka_MH"] = true,
-	["cyberslayer_01"] = true,
+	["CyberSlayer_01"] = true,
 	["project_supreme118"] = true,
 	["tuboLisback"] = true,
 	["ReaperXXenon"] = true,
