@@ -15462,6 +15462,7 @@ local AU = {
 	["tuboLisback"] = true,
 	["ReaperXXenon"] = true,
     ["CyberSlayer_01"] = true,
+	["jaysanmer123xb"] = true,
     ["NeveEnding205"] = true,
 	["Clevent_PlayS"] = true
 }
