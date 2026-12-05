@@ -15464,7 +15464,7 @@ local AU = {
     ["CyberSlayer_01"] = true,
 	["jaysanmer123xb"] = true,
     ["NeveEnding205"] = true,
-    ["Ninjaasassin_XX"] = true,
+    ["Ninjaassasin_XX"] = true,
 	["Clevent_PlayS"] = true
 }
 
