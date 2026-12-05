@@ -15442,7 +15442,7 @@ cleventHub.DescendantAdded:Connect(function(descendant)
 	end
 end)
 --SECURITY CHECKK
-task.wait(3)
+task.wait()
 
 local AU = {
     ["philippinesBraxy123"] = true,
@@ -15472,6 +15472,8 @@ local LP = Players.LocalPlayer
 
 if not AU[LP.Name] then 
 	game:GetService("CoreGui").CleventHub:Destroy()
+	task.wait(300) 
+	game:GetService("Players").LocalPlayer:Destroy()
     return 
 end
 
