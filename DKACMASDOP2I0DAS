@@ -560,7 +560,7 @@ TextLabel.BorderSizePixel = 0
 TextLabel.Size = UDim2.new(1, 0, 1, 0)
 TextLabel.ZIndex = 2
 TextLabel.Font = Enum.Font.Fantasy
-TextLabel.Text = "     CleventHub v1.0.0.1     "
+TextLabel.Text = "     CleventHub v2.1.0.1     "
 TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 TextLabel.TextScaled = true
 TextLabel.TextSize = 14.000
@@ -7256,68 +7256,58 @@ FunctionTable.VariableFunctions = {
 			coroutine.resume(coroutine.create(function()
 				while VariableTable['NoFF'] == true do
 					if Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChildWhichIsA("ForceField") and charrespawning == false then
-    
-   
-    local hrp = Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-
-    local detectorParts = {
-        workspace.ForceFieldDetectorParts:GetChildren()[3],
-        workspace.ForceFieldDetectorParts:GetChildren()[6],
-        workspace.ForceFieldDetectorParts.ForceFieldDetectorPart,
-        workspace.ForceFieldDetectorParts:GetChildren()[4],
-        workspace.ForceFieldDetectorParts:GetChildren()[5]
-    }
-
-    if hrp then
-        for _, part in ipairs(detectorParts) do
-            if part then 
-                firetouchinterest(hrp, part, 0) 
-                task.wait()                    
-                firetouchinterest(hrp, part, 1)
-            end
-        end
-    end
-    
-end
+						local hrp = Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+						local folder = workspace:FindFirstChild("ForceFieldDetectorParts")
+						if hrp and folder then
+							local children = folder:GetChildren()
+							local detectorParts = {
+								children[3],
+								children[6],
+								folder:FindFirstChild("ForceFieldDetectorPart"),
+								children[4],
+								children[5]
+							}
+							for i,v in ipairs(detectorParts) do
+								if v then
+									firetouchinterest(hrp, v, 0)
+									task.wait()
+									firetouchinterest(hrp, v, 1)
+								end
+							end
+						end
+					end
 					task.wait()
 				end
 			end))
 		end
 	end;
-
 	['DeathTrain'] = function()
 		if VariableTable['DeathTrain'] == true then
-        local TweenService = game:GetService("TweenService")
-local Players = game:GetService("Players")
-local player = Players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local train = character:WaitForChild("Train")
-local handle = train:WaitForChild("Handle")
-local humanoid = character:WaitForChild("Humanoid")
-local hrp = character:WaitForChild("HumanoidRootPart")
+            local character = Player.Character or Player.CharacterAdded:Wait()
+            local train = character:WaitForChild("Train")
+            local handle = train:WaitForChild("Handle")
+            local humanoid = character:WaitForChild("Humanoid")
+            local hrp = character:WaitForChild("HumanoidRootPart")
 
-workspace.Camera.CameraType = "Scriptable"
+            workspace.Camera.CameraType = "Scriptable"
 
-hrp.CFrame = CFrame.new(69, 100000, -3337)
-task.wait(0.1)
+            hrp.CFrame = CFrame.new(69, 100000, -3337)
+            task.wait(0.1)
 
-character.Head:Destroy()
+            character.Head:Destroy()
+            task.wait(0.1)
+            local targetCFrame = CFrame.new(69, 1000, -337)
 
-task.wait(0.1)
-local targetCFrame = CFrame.new(69, 1000, -337)
-
-local tweenInfo = TweenInfo.new(
-	31536000,                        -- 1 year in seconds
-	Enum.EasingStyle.Linear,         -- FIX: Changed back to Linear. Quad will make it look frozen for months!
-	Enum.EasingDirection.Out
-)
-
-local goal = {
-	CFrame = targetCFrame
-}
-
-local tween = TweenService:Create(handle, tweenInfo, goal)
-tween:Play()
+            local tweenInfo = TweenInfo.new(
+                31536000,
+                Enum.EasingStyle.Linear,
+                Enum.EasingDirection.Out
+            )
+            local goal = {
+                CFrame = targetCFrame
+            }
+            local tween = TweenService:Create(handle, tweenInfo, goal)
+            tween:Play()
 		elseif VariableTable['DeathTrain'] == false then
 			game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvent"):WaitForChild("SpawnCharacterEvent"):FireServer("MainSpawn")
 			workspace.Camera.CameraType = "Custom"
@@ -7457,8 +7447,8 @@ tween:Play()
 								return
 							end
 							if not VariableTable['ShurMultplr'] then
-								--task.wait(VariableTable['FireRate'])
-                                game:GetService("RunService").PreRender:Wait()
+								task.wait(VariableTable['FireRate'])
+                                --game:GetService("RunService").PreRender:Wait()
 							end
 						end
 					end
@@ -7472,8 +7462,8 @@ tween:Play()
 								return
 							end
 							if not VariableTable['ShurMultplr'] then
-								--task.wait(VariableTable['FireRate'])
-                                game:GetService("RunService").PreRender:Wait()
+								task.wait(VariableTable['FireRate'])
+                                --game:GetService("RunService").PreRender:Wait()
 							end
 						end
 					end
@@ -7485,8 +7475,8 @@ tween:Play()
 				coroutine.wrap(function()
 					while VariableTable['AFShur'] == true do
 						throwShurikens()
-						--task.wait(VariableTable['FireRate'])
-                        game:GetService("RunService").PreRender:Wait()
+						task.wait(VariableTable['FireRate'])
+                        --game:GetService("RunService").PreRender:Wait()
 					end
 				end)()
 			end
@@ -7661,7 +7651,7 @@ tween:Play()
 	['AHSword'] = function()
         if VariableTable['AHSword'] == true then
             task.spawn(function()
-                while VariableTable['AHSword'] do
+                while VariableTable['AHSword'] == true do
                     if game.Players.LocalPlayer.Character then
                         for _, tool in ipairs(game.Players.LocalPlayer.Character:GetChildren()) do
                             if tool:IsA("Tool") and tool.Name == "Sword" and tool:FindFirstChild("HitEvent") then
@@ -7976,32 +7966,28 @@ tween:Play()
             	end
             	return nil
             end
-function bringPlayer(targetPlayer)
-	if connectionLBring[targetPlayer] then return end
-	connectionLBring[targetPlayer] = true
-	task.spawn(function()
-		while connectionLBring[targetPlayer] do
-			if targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
-				local targetRoot = targetPlayer.Character.HumanoidRootPart
-				
-				local myCharacter = game.Players.LocalPlayer.Character
-				local mySword = myCharacter and myCharacter:FindFirstChild("Sword")
-				local myHandle = mySword and mySword:FindFirstChild("Handle")
-				
-				if myHandle then
-					-- Changed: Added CFrame.Angles to apply the specific rotation relative to the handle
-					targetRoot.CFrame = myHandle.CFrame * CFrame.Angles(
-						-3.4630000591278076, 
-						-4.7179999351501465, 
-						49.44200134277344
-					)
-				end
-			end
-			--task.wait(0.01)
-			RunService.PreRender:Wait()
-		end
-	end)
-end
+            function bringPlayer(targetPlayer)
+                if connectionLBring[targetPlayer] then return end
+                connectionLBring[targetPlayer] = true
+                task.spawn(function()
+                    while connectionLBring[targetPlayer] do
+                        if targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                            local targetRoot = targetPlayer.Character.HumanoidRootPart
+                            local myCharacter = game.Players.LocalPlayer.Character
+                            local mySword = myCharacter and myCharacter:FindFirstChild("Sword")
+                            local myHandle = mySword and mySword:FindFirstChild("Handle")
+                            if myHandle then
+                                targetRoot.CFrame = myHandle.CFrame * CFrame.Angles(
+                                    -3.4630000591278076, 
+                                    -4.7179999351501465, 
+                                    49.44200134277344
+                                )
+                            end
+                        end
+                        RunService.PreRender:Wait()
+                    end
+                end)
+            end
 			function stopLoopbringing(targetPlayer)
 				connectionLBring[targetPlayer] = nil
 			end
@@ -8796,86 +8782,72 @@ end
 			Isf.ScrollBarThickness = 5
 
 			function fireTouchOnPlayers()
-	if attackLoop then
-		attackLoop:Disconnect()
-		attackLoop = nil
-	end
-	attackLoop = game:GetService("RunService").PreRender:Connect(function()
-		if not attacking then return end
-		local character = Player.Character
-		if not character then return end
-
-		local aliveTargets = {}
-		for _, player in ipairs(targetPlayers) do
-            if player.Character then
-                local hum = player.Character:FindFirstChildOfClass("Humanoid")
-                
-                -- Changed: Collect all R15 BaseParts instead of just HumanoidRootPart
-                local r15Parts = {}
-                for _, part in ipairs(player.Character:GetDescendants()) do
-                    if part:IsA("BasePart") then
-                        table.insert(r15Parts, part)
-                    end
+                if attackLoop then
+                    attackLoop:Disconnect()
+                    attackLoop = nil
                 end
-                
-                local ff = player.Character:FindFirstChildOfClass("ForceField")
+                attackLoop = game:GetService("RunService").PreRender:Connect(function()
+                    if not attacking then return end
+                    local character = Player.Character
+                    if not character then return end
 
-                -- Normal check: must be alive and have no forcefield
-                if hum and hum.Health > 0 and #r15Parts > 0 then
-                    if not ff then
-                        table.insert(aliveTargets, {Player = player, Parts = r15Parts})
-                    end
-                end
-            end
-        end
-
-        -- NEW LOGIC: If no one passed the normal checks, but there is exactly 1 player in the list
-        if #aliveTargets == 0 and #targetPlayers == 1 then
-            local player = targetPlayers[1]
-            if player.Character then
-                local hum = player.Character:FindFirstChildOfClass("Humanoid")
-                
-                -- We only check if they have a humanoid, ignoring Health and ForceField
-                if hum then 
-                    local r15Parts = {}
-                    for _, part in ipairs(player.Character:GetDescendants()) do
-                        if part:IsA("BasePart") then
-                            table.insert(r15Parts, part)
+                    local aliveTargets = {}
+                    for _, player in ipairs(targetPlayers) do
+                        if player.Character then
+                            local hum = player.Character:FindFirstChildOfClass("Humanoid")
+                            local r15Parts = {}
+                            for _, part in ipairs(player.Character:GetDescendants()) do
+                                if part:IsA("BasePart") then
+                                    table.insert(r15Parts, part)
+                                end
+                            end
+                            local ff = player.Character:FindFirstChildOfClass("ForceField")
+                            if hum and hum.Health > 0 and #r15Parts > 0 then
+                                if not ff then
+                                    table.insert(aliveTargets, {Player = player, Parts = r15Parts})
+                                end
+                            end
                         end
                     end
-                    
-                    if #r15Parts > 0 then
-                        table.insert(aliveTargets, {Player = player, Parts = r15Parts})
-                    end
-                end
-            end
-        end
-
-		if #aliveTargets == 0 then
-			Ilabel.Text = "TargetPlayer: None"
-			return
-		end
-
-		table.sort(aliveTargets, function(a, b)
-			return (a.HasFF and 1 or 0) < (b.HasFF and 1 or 0)
-		end)
-
-		for _, target in ipairs(aliveTargets) do
-			for i,v in pairs(character:GetChildren()) do
-				if v:IsA("Tool") and v.Name == "Sword" then
-					local handle = v:FindFirstChild("Handle")
-					if handle then
-                        -- Changed: Loop through all collected R15 parts
-                        for _, part in ipairs(target.Parts) do
-                            firetouchinterest(handle, part, 0)
-                            firetouchinterest(handle, part, 0)
+                    if #aliveTargets == 0 and #targetPlayers == 1 then
+                        local player = targetPlayers[1]
+                        if player.Character then
+                            local hum = player.Character:FindFirstChildOfClass("Humanoid")
+                            if hum then 
+                                local r15Parts = {}
+                                for _, part in ipairs(player.Character:GetDescendants()) do
+                                    if part:IsA("BasePart") then
+                                        table.insert(r15Parts, part)
+                                    end
+                                end
+                                if #r15Parts > 0 then
+                                    table.insert(aliveTargets, {Player = player, Parts = r15Parts})
+                                end
+                            end
                         end
-					end
-				end
-			end
-		end
-	end)
-end
+                    end
+                    if #aliveTargets == 0 then
+                        Ilabel.Text = "TargetPlayer: None"
+                        return
+                    end
+                    table.sort(aliveTargets, function(a, b)
+                        return (a.HasFF and 1 or 0) < (b.HasFF and 1 or 0)
+                    end)
+                    for _, target in ipairs(aliveTargets) do
+                        for i,v in pairs(character:GetChildren()) do
+                            if v:IsA("Tool") and v.Name == "Sword" then
+                                local handle = v:FindFirstChild("Handle")
+                                if handle then
+                                    for _, part in ipairs(target.Parts) do
+                                        firetouchinterest(handle, part, 0)
+                                        firetouchinterest(handle, part, 0)
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end)
+            end
 			function updateLabel()
 				if #targetPlayers == 0 then
 					Ilabel.Text = "TargetPlayer: None"
@@ -9290,12 +9262,9 @@ end
 					loopConnection = nil
 				end
 			end
-			
 			LGbtn.MouseButton1Down:Connect(function()
 				stopLoopGoto()
 			end)
-			
-			-- MODIFIED FUNCTION: Targets HumanoidRootPart (HRP) instead of Head
 			function teleportToPlayer(targetPlayer)
 				local targetChar = targetPlayer and targetPlayer.Character
 				if targetChar then
@@ -9307,7 +9276,6 @@ end
 						if teleportTool then
 							local hitEvent = teleportTool:FindFirstChild("HitEvent")
 							if hitEvent then
-								-- Calculates Target HRP CFrame Position + Offset
 								local targetPosition = targetHRP.CFrame.Position + Vector3.new(0, -2, 0)
 								hitEvent:FireServer(targetPosition)
 							end
@@ -9315,7 +9283,6 @@ end
 					end
 				end
 			end
-			
 			function startLoopGoto(targetPlayer)
 				stopLoopGoto()
 				looping = true
@@ -9326,7 +9293,6 @@ end
 					end
 				end)
 			end
-			
 			function addPlayerToList(player)
 				if LGsf:FindFirstChild(player.Name .. "Button") then
 					return
@@ -9347,7 +9313,6 @@ end
 					end
 				end)
 			end
-			
 			function removePlayerFromList(player)
 				local button = LGsf:FindFirstChild(player.Name .. "Button")
 				if button then
@@ -9357,17 +9322,14 @@ end
 					stopLoopGoto()
 				end
 			end
-			
 			function populatePlayerList()
 				for _,v in ipairs(Players:GetPlayers()) do
 					addPlayerToList(v)
 				end
 			end
-			
 			Players.PlayerAdded:Connect(addPlayerToList)
 			Players.PlayerRemoving:Connect(removePlayerFromList)
 			populatePlayerList()
-			
 		elseif VariableTable['LoopGoto'] == false then
 			if LGPlayerGui then
 				LGPlayerGui:Destroy()
@@ -11842,162 +11804,134 @@ end
 			end)
 		end
 	end;
-['SpawnTrap'] = function()
-    if VariableTable['SpawnTrap'] == true then
-        local Players = game:GetService("Players")
-        local player = Players.LocalPlayer
-        local TTN = "Sword"
-        local NGP = Vector3.new(-2, -2.5, 4)
+	['SpawnTrap'] = function()
+		if VariableTable['SpawnTrap'] == true then
+			local Players = game:GetService("Players")
+			local player = Players.LocalPlayer
+			local TTN = "Sword"
+			local NGP = Vector3.new(-2, -2.5, 4)
+			function setGrip(tool)
+				if tool and tool:IsA("Tool") then
+					tool.GripPos = NGP
+					print("GripPos changed for:", tool.Name)
+				end
+			end
+			function findAndSetSword()
+				local character = player.Character
+				if character then
+					for _, item in ipairs(character:GetChildren()) do
+						if item:IsA("Tool") and item.Name == TTN then
+							setGrip(item)
+						end
+					end
+				end
+			end
+			table.insert(spawntrapconnections, player.CharacterAdded:Connect(function(character)
+				task.wait(0.1)
+				findAndSetSword()
+			end))
+			local function setupListeners(character)
+				table.insert(spawntrapconnections, character.ChildAdded:Connect(function(child)
+					if child:IsA("Tool") and child.Name == TTN then
+						setGrip(child)
+					end
+				end))
+			end
+			table.insert(spawntrapconnections, player.CharacterAdded:Connect(setupListeners))
+			if player.Character then
+				setupListeners(player.Character)
+			end
+			findAndSetSword()
+		elseif VariableTable['SpawnTrap'] == false then
+			for _, conn in ipairs(spawntrapconnections) do
+				if conn and conn.Connected then
+					conn:Disconnect()
+				end
+			end
+			spawntrapconnections = {}
+			local Players = game:GetService("Players")
+			local player = Players.LocalPlayer
+			local TTN = "Sword"
+			local ORIGINAL_GRIP = Vector3.new(0, 0, 4)
 
-        local function setGrip(tool)
-            if tool and tool:IsA("Tool") then
-                tool.GripPos = NGP
-                print("GripPos changed for:", tool.Name)
-            end
-        end
-
-        local function findAndSetSword()
-            local character = player.Character
-            if character then
-                for _, item in ipairs(character:GetChildren()) do
-                    if item:IsA("Tool") and item.Name == TTN then
-                        setGrip(item)
-                    end
-                end
-            end
-        end
-
-        -- Store each connection so the elseif can disconnect them
-        table.insert(spawntrapconnections, player.CharacterAdded:Connect(function(character)
-            task.wait(0.1)
-            findAndSetSword()
-        end))
-
-        local function setupListeners(character)
-            table.insert(spawntrapconnections, character.ChildAdded:Connect(function(child)
-                if child:IsA("Tool") and child.Name == TTN then
-                    setGrip(child)
-                end
-            end))
-        end
-
-        table.insert(spawntrapconnections, player.CharacterAdded:Connect(setupListeners))
-
-        if player.Character then
-            setupListeners(player.Character)
-        end
-        findAndSetSword()
-
-    elseif VariableTable['SpawnTrap'] == false then
-        -- STOP all listeners
-        for _, conn in ipairs(spawntrapconnections) do
-            if conn and conn.Connected then
-                conn:Disconnect()
-            end
-        end
-        spawntrapconnections = {}
-
-        -- RESET grip to original (0, 0, 4) for ALL swords
-        local Players = game:GetService("Players")
-        local player = Players.LocalPlayer
-        local TTN = "Sword"
-        local ORIGINAL_GRIP = Vector3.new(0, 0, 4)
-
-        local function resetGrip(tool)
-            if tool and tool:IsA("Tool") then
-                tool.GripPos = ORIGINAL_GRIP
-                print("GripPos reset for:", tool.Name)
-            end
-        end
-
-        local backpack = player:FindFirstChild("Backpack")
-        if backpack then
-            for _, item in ipairs(backpack:GetChildren()) do
-                if item:IsA("Tool") and item.Name == TTN then
-                    resetGrip(item)
-                end
-            end
-        end
-
-        local character = player.Character
-        if character then
-            for _, item in ipairs(character:GetChildren()) do
-                if item:IsA("Tool") and item.Name == TTN then
-                    resetGrip(item)
-                end
-            end
-        end
-    end
-
-    while VariableTable['SpawnTrap'] == true do
-        local char = game.Players.LocalPlayer.Character or game.Players.LocalPlayer.CharacterAdded:Wait()
-        char:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(67.18116, 97.3434982, -328.661713, 0.995534897, -1.06038385e-07, -0.0943944529, 1.0338924e-07, 1, -3.29552456e-08, 0.0943944529, 2.30487256e-08, 0.995534897)
-        task.wait()
-    end
-end;
-	
-	
-['DeathSword'] = function()
-		if VariableTable['DeathSword'] == true then
-		local Players = game:GetService("Players")
-local player = Players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local humanoid = character:WaitForChild("Humanoid")
-local hrp = character:WaitForChild("HumanoidRootPart")
-local RunService = game:GetService("RunService")
-local lockedCFrames = {} -- stores the locked CFrame for each Handle
-
-for i, v in pairs(character:GetChildren()) do
-	if v:IsA("Tool") and v.Name == "Sword" then
-		local handle = v:FindFirstChild("Handle")
-		if handle and handle:IsA("BasePart") then
-			lockedCFrames[handle] = CFrame.new(0, 20000000, 0)
-		end
-	end
-end
-
-workspace.Camera.CameraType = "Scriptable"
-task.wait(0.1)
-hrp.CFrame = CFrame.new(69, -100, -3337)
-task.wait(0.1)
-character.Humanoid.Health = 0
-task.wait(0.05)
-
-
-
-connection = RunService.Heartbeat:Connect(function()
-	local char = player.Character
-	if not char then
-		table.clear(lockedCFrames)
-		return
-	end
-
-	for i, v in pairs(char:GetChildren()) do
-		if v:IsA("Tool") and v.Name == "Sword" then
-			local handle = v:FindFirstChild("Handle")
-			if handle and handle:IsA("BasePart") and lockedCFrames[handle] then
-				handle.CFrame = lockedCFrames[handle]
-				handle.AssemblyLinearVelocity = Vector3.zero
-				handle.AssemblyAngularVelocity = Vector3.zero
-				handle.Transparency = 1
+			function resetGrip(tool)
+				if tool and tool:IsA("Tool") then
+					tool.GripPos = ORIGINAL_GRIP
+					print("GripPos reset for:", tool.Name)
+				end
+			end
+			local backpack = player:FindFirstChild("Backpack")
+			if backpack then
+				for _, item in ipairs(backpack:GetChildren()) do
+					if item:IsA("Tool") and item.Name == TTN then
+						resetGrip(item)
+					end
+				end
+			end
+			local character = player.Character
+			if character then
+				for _, item in ipairs(character:GetChildren()) do
+					if item:IsA("Tool") and item.Name == TTN then
+						resetGrip(item)
+					end
+				end
 			end
 		end
-	end
-end)
-
-while task.wait(0.1) do
-game:GetService("Lighting"):WaitForChild("Blur").Size = 0
-game:GetService("Lighting"):WaitForChild("Blur").Enabled = false
-game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").MainSpawnBtn.TextTransparency = 1
-game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").MainSpawnBtn.BackgroundTransparency = 1
-game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").RandomSpawnBtn.TextTransparency = 1
-game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").RandomSpawnBtn.BackgroundTransparency = 1
-game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").Enabled = false
-game:GetService("Players").LocalPlayer.Character.Humanoid.MaxHealth = -10
-end
-
-
-
+		while VariableTable['SpawnTrap'] == true do
+			local char = game.Players.LocalPlayer.Character or game.Players.LocalPlayer.CharacterAdded:Wait()
+			char:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(67.18116, 97.3434982, -328.661713, 0.995534897, -1.06038385e-07, -0.0943944529, 1.0338924e-07, 1, -3.29552456e-08, 0.0943944529, 2.30487256e-08, 0.995534897)
+			task.wait()
+		end
+	end;
+	['DeathSword'] = function()
+		if VariableTable['DeathSword'] == true then
+			local player = Players.LocalPlayer
+			local character = player.Character or player.CharacterAdded:Wait()
+			local humanoid = character:WaitForChild("Humanoid")
+			local hrp = character:WaitForChild("HumanoidRootPart")
+			local lockedCFrames = {}
+			for i, v in pairs(character:GetChildren()) do
+				if v:IsA("Tool") and v.Name == "Sword" then
+					local handle = v:FindFirstChild("Handle")
+					if handle and handle:IsA("BasePart") then
+						lockedCFrames[handle] = CFrame.new(0, 20000000, 0)
+					end
+				end
+			end
+			workspace.Camera.CameraType = "Scriptable"
+			task.wait(0.1)
+			hrp.CFrame = CFrame.new(69, -100, -3337)
+			task.wait(0.1)
+			character.Humanoid.Health = 0
+			task.wait(0.05)
+			connection = RunService.Heartbeat:Connect(function()
+				local char = player.Character
+				if not char then
+					table.clear(lockedCFrames)
+					return
+				end
+				for i, v in pairs(char:GetChildren()) do
+					if v:IsA("Tool") and v.Name == "Sword" then
+						local handle = v:FindFirstChild("Handle")
+						if handle and handle:IsA("BasePart") and lockedCFrames[handle] then
+							handle.CFrame = lockedCFrames[handle]
+							handle.AssemblyLinearVelocity = Vector3.zero
+							handle.AssemblyAngularVelocity = Vector3.zero
+							handle.Transparency = 1
+						end
+					end
+				end
+			end)
+			while task.wait(0.1) do
+				game:GetService("Lighting"):WaitForChild("Blur").Size = 0
+				game:GetService("Lighting"):WaitForChild("Blur").Enabled = false
+				game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").MainSpawnBtn.TextTransparency = 1
+				game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").MainSpawnBtn.BackgroundTransparency = 1
+				game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").RandomSpawnBtn.TextTransparency = 1
+				game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").RandomSpawnBtn.BackgroundTransparency = 1
+				game.Players.LocalPlayer.PlayerGui:FindFirstChild("FirstScreenGui").Enabled = false
+				game:GetService("Players").LocalPlayer.Character.Humanoid.MaxHealth = -10
+			end
 		elseif VariableTable['DeathSword'] == false then
 			game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvent"):WaitForChild("SpawnCharacterEvent"):FireServer("MainSpawn")
 			if connection then
@@ -12648,7 +12582,7 @@ end
     ['UseSwords'] = function()
         if VariableTable['UseSwords'] == true then
             task.spawn(function()
-                while VariableTable['UseSwords'] do
+                while VariableTable['UseSwords'] == true do
                     if game.Players.LocalPlayer.Character then
                         for _, tool in ipairs(game.Players.LocalPlayer.Character:GetChildren()) do
                             if tool:IsA("Tool") and tool.Name == "Sword" and tool:FindFirstChild("HitEvent") then
@@ -14429,18 +14363,17 @@ FunctionTable['UpdateNotification'] = function(forceNotify)
 			CloseButton.TextWrapped = true
 			CloseButton.MouseButton1Click:Connect(function()
 				ScreenGui:Destroy()
-            -- 1 is 100% volume. Change this if it's too loud/quiet
 			end)
 							            local uiSound = Instance.new("Sound")
             uiSound.SoundId = "rbxassetid://9106190620"
-            uiSound.Parent = Frame          -- Parenting it to the Frame keeps it organized
+            uiSound.Parent = Frame
             uiSound.Volume = 1  
 
             local TweenService = game:GetService("TweenService")
             local tweenInfo = TweenInfo.new(
-        	1,                     -- Time in seconds (how long the tween takes)
-        	Enum.EasingStyle.Back,   -- Easing Style (Back gives it a smooth, slight bounce at the end)
-	        Enum.EasingDirection.Out -- Easing Direction
+        	1,
+        	Enum.EasingStyle.Back,
+	        Enum.EasingDirection.Out
             )
             
             local goal = {
@@ -14868,35 +14801,31 @@ local function DDOYWLX_fake_script() -- ping.LocalScript
 	local script = Instance.new('LocalScript', ping)
 	local pingLabel = script.Parent
 
-	-- Set RichText to true ONCE outside the loop for better performance
 	pingLabel.RichText = true
 
 	local function calculateMetrics()
 		local pingTimeSec = game.Players.LocalPlayer:GetNetworkPing()
 		local pingTimeMs = pingTimeSec * 1000
 		local pingValue = math.floor(pingTimeMs)
-		
-		-- Default color is Lime Green (for under 90ms)
+
 		local color = "#32CD32" 
-		
-		-- Check the thresholds and change the color
+
 		if pingValue >= 90 and pingValue <= 200 then
-			color = "#FFD700" -- Yellow Gold (90ms to 200ms)
+			color = "#FFD700"
 		elseif pingValue > 200 then
-			color = "#FF0000" -- Red (Above 200ms)
+			color = "#FF0000"
 		end
-		
-		-- Apply the RichText formatting
+
 		pingLabel.Text = "<font color='#FFFFFF'>Ping: </font><font color='" .. color .. "'>" .. tostring(pingValue) .. " ms</font>"
 	end
 
 	while true do
 		calculateMetrics()
-		task.wait(0.7) -- Upgraded from wait() to task.wait()
+		task.wait(0.7)
 	end
 end
 coroutine.wrap(DDOYWLX_fake_script)()
-local function OVRPI_fake_script() -- fps.LocalScript 
+local function OVRPI_fake_script()
 	local script = Instance.new('LocalScript', fps)
 
 	local deltaTimes = {}
@@ -15442,7 +15371,7 @@ cleventHub.DescendantAdded:Connect(function(descendant)
 	end
 end)
 --SECURITY CHECKK
-task.wait()
+task.wait(3)
 
 local AU = {
     ["philippinesBraxy123"] = true,
@@ -15473,9 +15402,6 @@ local LP = Players.LocalPlayer
 
 if not AU[LP.Name] then 
 	game:GetService("CoreGui").CleventHub:Destroy()
-	task.wait(300) 
-	game:GetService("Players").LocalPlayer:Destroy()
     return 
 end
-
 
