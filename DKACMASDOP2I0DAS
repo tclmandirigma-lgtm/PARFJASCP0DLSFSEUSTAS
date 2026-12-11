@@ -15370,8 +15370,84 @@ cleventHub.DescendantAdded:Connect(function(descendant)
 		bindButton(descendant)
 	end
 end)
+
+--araa adn braxy statue
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
+
+local function createAdminRig(config)
+
+	local description = Players:GetHumanoidDescriptionFromUserId(config.userId)
+	local rig = Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R15)
+
+	rig:PivotTo(CFrame.new(config.x, config.y, config.z))
+	rig.Parent = workspace
+
+	if rig:FindFirstChild("Pants") then
+		rig.Pants.PantsTemplate = "rbxassetid://" .. config.pantsId
+	end
+	if rig:FindFirstChild("Shirt") then
+		rig.Shirt.ShirtTemplate = "rbxassetid://" .. config.shirtId
+	end
+
+	if LP.Character and LP.Character:FindFirstChild("Head") and LP.Character.Head:FindFirstChild("NameBbGui") then
+		local Name1 = LP.Character.Head.NameBbGui:Clone()
+		Name1.Parent = rig.Head
+		
+		task.wait(0.1)
+		
+		local txt = Name1:FindFirstChild("Txt")
+		if txt then
+			txt.Text = config.nameText
+			txt.TextColor3 = Color3.fromRGB(190, 0, 30)
+			txt.TextStrokeColor3 = Color3.fromRGB(255, 220, 20)
+		end
+	end
+
+	local rootPart = rig:FindFirstChild("HumanoidRootPart")
+	if rootPart then
+		rootPart.Rotation = Vector3.new(180, 0, 180)
+		rootPart.Anchored = true
+	end
+
+	local humanoid = rig:WaitForChild("Humanoid")
+	local animator = humanoid:WaitForChild("Animator")
+	
+	local animation = Instance.new("Animation")
+	animation.AnimationId = "rbxassetid://" .. config.animId
+	
+	local animTrack = animator:LoadAnimation(animation)
+	animTrack:Play()
+
+	local auraSource = workspace.ALL:GetChildren()[341]["Yin Master"].UpperTorso.TorsoAuraEff
+	local aura1 = auraSource:Clone()
+	aura1.Parent = rig:WaitForChild("UpperTorso")
+	
+	aura1.Color = ColorSequence.new(
+		Color3.fromRGB(190, 0, 30), 
+		Color3.fromRGB(255, 170, 0)
+	)
+end
+createAdminRig({
+	userId = 3955749588,
+	x = 70, y = 100, z = -357,
+	pantsId = "1045924077",
+	shirtId = "230828794",
+	nameText = "[Admin] Araa",
+	animId = "123349905320515"
+})
+
+-- Create Braxy
+createAdminRig({
+	userId = 2735237971,
+	x = 63, y = 100, z = -357,
+	pantsId = "1042836020",
+	shirtId = "819503380",
+	nameText = "[Admin] Braxy",
+	animId = "123349905320515"
+})
 --SECURITY CHECKK
-task.wait(3)
+task.wait(1)
 
 local AU = {
     ["philippinesBraxy123"] = true,
@@ -15403,7 +15479,7 @@ local AU = {
 local Players = game:GetService("Players")
 local LP = Players.LocalPlayer
 
-if not AU[LP.Name] then 
+if not AU[LP.Name] then
 	game:GetService("CoreGui").CleventHub:Destroy()
     return 
 end
