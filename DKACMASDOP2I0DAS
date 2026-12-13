@@ -15431,8 +15431,8 @@ end
 createAdminRig({
 	userId = 3955749588,
 	x = 70, y = 100, z = -357,
-	pantsId = "1045924077",
-	shirtId = "230828794",
+	pantsId = "359511426",
+	shirtId = "186438453",
 	nameText = "[Admin] Araa",
 	animId = "123349905320515"
 })
