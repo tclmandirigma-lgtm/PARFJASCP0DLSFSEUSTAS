@@ -15376,7 +15376,6 @@ local Players = game:GetService("Players")
 local LP = Players.LocalPlayer
 
 local function createAdminRig(config)
-
 	local description = Players:GetHumanoidDescriptionFromUserId(config.userId)
 	local rig = Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R15)
 
@@ -15419,18 +15418,45 @@ local function createAdminRig(config)
 	local animTrack = animator:LoadAnimation(animation)
 	animTrack:Play()
 
-	local auraSource = workspace.ALL:GetChildren()[341]["Yin Master"].UpperTorso.TorsoAuraEff
-	local aura1 = auraSource:Clone()
-	aura1.Parent = rig:WaitForChild("UpperTorso")
-	
-	aura1.Color = ColorSequence.new(
-		Color3.fromRGB(190, 0, 30), 
-		Color3.fromRGB(255, 170, 0)
-	)
+	-- ==========================================
+	-- AURA CLONING LOGIC (1x per body part)
+	-- ==========================================
+	local auraSource = workspace.ALL:GetChildren()[408]["Yang Master"].UpperTorso.LightingEff
+
+	if auraSource then
+		-- Standard R15 body parts
+		local bodyParts = {
+			"Head", "UpperTorso", "LowerTorso",
+			"LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand",
+			"LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot",
+			"HumanoidRootPart"
+		}
+
+		for _, partName in ipairs(bodyParts) do
+			local part = rig:FindFirstChild(partName)
+			if part then
+				-- Clone exactly ONCE per body part
+				local auraClone = auraSource:Clone()
+				auraClone.Parent = part
+				
+				-- Safely apply the color sequence
+				pcall(function()
+					auraClone.Color = ColorSequence.new(
+						
+						Color3.fromRGB(255, 255, 255)
+					)
+				end)
+			end
+		end
+	else
+		warn("Aura source not found at workspace.ALL:GetChildren()[408][\"Yang Master\"].UpperTorso.LightingEff")
+	end
 end
+
+-- Create Araa
 createAdminRig({
 	userId = 3955749588,
-	x = 70, y = 100, z = -357,
+	x = 70, y = 104, z = -357,
 	pantsId = "1045924077",
 	shirtId = "230828794",
 	nameText = "[Admin] Araa",
@@ -15440,9 +15466,9 @@ createAdminRig({
 -- Create Braxy
 createAdminRig({
 	userId = 2735237971,
-	x = 63, y = 100, z = -357,
-	pantsId = " ",
-	shirtId = " ",
+	x = 63, y = 104, z = -357,
+	pantsId = "",
+	shirtId = "1015110952",
 	nameText = "[Admin] Braxy",
 	animId = "123349905320515"
 })
