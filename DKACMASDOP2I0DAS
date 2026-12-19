@@ -2413,7 +2413,7 @@ CTextLabel_17.BorderSizePixel = 0
 CTextLabel_17.Position = UDim2.new(0.0339098945, 0, 0.5, 0)
 CTextLabel_17.Size = UDim2.new(0.678196311, 0, 0.600000024, 0)
 CTextLabel_17.Font = Enum.Font.Fantasy
-CTextLabel_17.Text = "TweenShur:"
+CTextLabel_17.Text = "AllNoFFKill:"
 CTextLabel_17.TextColor3 = Color3.fromRGB(255, 255, 255)
 CTextLabel_17.TextScaled = true
 CTextLabel_17.TextSize = 14.000
@@ -6846,7 +6846,7 @@ local VariableTable = {
 	['HugeTS'] = false;
 	['HitBox'] = false;
 	['CloneTools'] = false;
-   	['TweenShur'] = false;
+   	['AllNoFFKill'] = false;
 	['ControlHead'] = false;
 	['LoopbringUp'] = false;
 	['HideShur'] = false;
@@ -7281,37 +7281,35 @@ FunctionTable.VariableFunctions = {
 			end))
 		end
 	end;
-	['DeathTrain'] = function()
-		if VariableTable['DeathTrain'] == true then
-            local character = Player.Character or Player.CharacterAdded:Wait()
-            local train = character:WaitForChild("Train")
-            local handle = train:WaitForChild("Handle")
-            local humanoid = character:WaitForChild("Humanoid")
-            local hrp = character:WaitForChild("HumanoidRootPart")
+    ['DeathTrain'] = function()
+		local Players = game:GetService("Players")
+		local ReplicatedStorage = game:GetService("ReplicatedStorage")
+		local LP = Players.LocalPlayer
 
-            workspace.Camera.CameraType = "Scriptable"
+		if _G.DeathTrainConn then _G.DeathTrainConn:Disconnect() end
 
-            hrp.CFrame = CFrame.new(69, 100000, -3337)
-            task.wait(0.1)
-
-            character.Head:Destroy()
-            task.wait(0.1)
-            local targetCFrame = CFrame.new(69, 1000, -337)
-
-            local tweenInfo = TweenInfo.new(
-                31536000,
-                Enum.EasingStyle.Linear,
-                Enum.EasingDirection.Out
-            )
-            local goal = {
-                CFrame = targetCFrame
-            }
-            local tween = TweenService:Create(handle, tweenInfo, goal)
-            tween:Play()
-		elseif VariableTable['DeathTrain'] == false then
-			game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvent"):WaitForChild("SpawnCharacterEvent"):FireServer("MainSpawn")
-			workspace.Camera.CameraType = "Custom"
+		local function onCharacterAdded(character)
+			local humanoid = character:WaitForChild("Humanoid")
+			
+			humanoid.Died:Connect(function()
+				if VariableTable['DeathTrain'] == true then
+					local TS = character:WaitForChild("Train")
+					if TS and TS.Handle then
+						task.wait(0.5)
+						TS.Handle.Anchored = true
+					end
+				elseif VariableTable['DeathTrain'] == false then
+					local spawnEvent = ReplicatedStorage:WaitForChild("RemoteEvent"):WaitForChild("SpawnCharacterEvent")
+					spawnEvent:FireServer("MainSpawn")
+				end
+			end)
 		end
+
+		if LP.Character then
+			task.spawn(onCharacterAdded, LP.Character)
+		end
+
+		_G.DeathTrainConn = LP.CharacterAdded:Connect(onCharacterAdded)
 	end;
 	['VoidTrain'] = function()
 		if VariableTable['VoidTrain'] == true then
@@ -8934,142 +8932,265 @@ FunctionTable.VariableFunctions = {
 			end
 		end
 	end;
-	['TweenShur'] = function()
-		if VariableTable['TweenShur'] == true then
-			TWPlayerGui = Instance.new("ScreenGui")
-			TWFrame = Instance.new("Frame")
-			TWlabel = Instance.new("TextLabel")
-			TWsf = Instance.new("ScrollingFrame")
-
-			TWPlayerGui.Name = "TweenShurGui"
-			TWPlayerGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
-			TWPlayerGui.ResetOnSpawn = false
-
-			TWFrame.Name = "TWFrame"
-			TWFrame.Parent = TWPlayerGui
-			TWFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-			TWFrame.BackgroundTransparency = 0.400
-			TWFrame.BorderColor3 = Color3.fromRGB(40, 40, 40)
-			TWFrame.BorderSizePixel = 2
-			TWFrame.Position = UDim2.new(0.5, -100, 0.5, -150)
-			TWFrame.Size = UDim2.new(0, 219, 0, 304)
-			TWFrame.Active = true
-			TWFrame.Draggable = true
-
-			TWlabel.Name = "TWlabel"
-			TWlabel.Parent = TWFrame
-			TWlabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-			TWlabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
-			TWlabel.BorderSizePixel = 0
-			TWlabel.Size = UDim2.new(1, 0, 0, 30)
-			TWlabel.Font = Enum.Font.Fantasy
-			TWlabel.Text = "TargetPlayer"
-			TWlabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-			TWlabel.TextSize = 17.000
-			TWlabel.TextWrapped = true
-
-			TWsf.Name = "TWsf"
-			TWsf.Parent = TWFrame
-			TWsf.Active = true
-			TWsf.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-			TWsf.BackgroundTransparency = 1.000
-			TWsf.BorderColor3 = Color3.fromRGB(0, 0, 0)
-			TWsf.BorderSizePixel = 0
-			TWsf.Position = UDim2.new(0, 0, 0.0986842141, 0)
-			TWsf.Size = UDim2.new(1, 0, 1, -40)
-			TWsf.ScrollBarThickness = 5
-
-		    function setTarget(plr, button)
-				if targetPlayer == plr then
-					targetPlayer = nil
-					TWlabel.Text = "TargetPlayer: None"
-					if button then
-						button.TextColor3 = Color3.new(1, 1, 1)
-					end
-				else
-					for _, btn in ipairs(TWsf:GetChildren()) do
-						if btn:IsA("TextButton") then
-							btn.TextColor3 = Color3.new(1, 1, 1)
-						end
-					end
-					targetPlayer = plr
-					TWlabel.Text = "Target: " .. plr.Name
-					if button then
-						button.TextColor3 = Color3.fromRGB(255, 255, 0)
-					end
-				end
-			end
-			function addPlayerToList(player)
-				if TWsf:FindFirstChild(player.Name .. "Button") then
-					return
-				end
-				local buttonHeight = 20
-				local padding = 5
-				local offsetY = 0
-				for _,v in ipairs(TWsf:GetChildren()) do
-					if v:IsA("TextButton") then
-						offsetY = offsetY + buttonHeight + padding
-					end
-				end
-				local button = Instance.new("TextButton")
-				button.Size = UDim2.new(1, -padding * 2, 0, buttonHeight)
-				button.Position = UDim2.new(0, padding, 0, offsetY)
-				button.Text = player.Name
-				button.TextSize = 14
-				button.Font = Enum.Font.Fantasy
-				button.BackgroundTransparency = 1
-				button.TextColor3 = Color3.new(1, 1, 1)
-				button.Name = player.Name .. "Button"
-				button.Parent = TWsf
-				button.MouseButton1Click:Connect(function()
-                   	setTarget(player, button)
-                end)
-				TWsf.CanvasSize = UDim2.new(0, 0, 0, offsetY + buttonHeight + padding)
-			end
-			function removePlayerFromList(player)
-				local button = TWsf:FindFirstChild(player.Name .. "Button")
-				if button then
-					button:Destroy()
-					local buttons = TWsf:GetChildren()
-					local buttonHeight = 20
-					local padding = 5
-					local offsetY = 0
-					for _, btn in ipairs(buttons) do
-						if btn:IsA("TextButton") then
-							btn.Position = UDim2.new(0, padding, 0, offsetY)
-							offsetY = offsetY + buttonHeight + padding
-						end
-					end
-					TWsf.CanvasSize = UDim2.new(0, 0, 0, offsetY)
-                    if targetPlayer and player == targetPlayer then
-                        setTarget(nil)
-                    end
-				end
-			end
-			for _,plr in ipairs(Players:GetPlayers()) do
-				addPlayerToList(plr)
-			end
-			game.Players.PlayerAdded:Connect(addPlayerToList)
-			game.Players.PlayerRemoving:Connect(removePlayerFromList)
-            game:GetService("Workspace").ChildAdded:Connect(function(child)
-                if child:IsA("BasePart") and child.Name == "ThrownKunai" and targetPlayer then
-                    if targetPlayer.Character and targetPlayer.Character:FindFirstChild("Head") then
-						local reverseValue = tostring(VariableTable['TwnReverse']):lower()
-						local isReverse = (reverseValue == "true")
-                        local head = targetPlayer.Character.Head
-                        local tweenInfo = TweenInfo.new(tonumber(VariableTable['TwnDuration']), Enum.EasingStyle.Linear, Enum.EasingDirection.Out,  tonumber(VariableTable['TwnRepeat']), isReverse, tonumber(VariableTable['TwnDelay']))
-                        local tween = TweenService:Create(child, tweenInfo, {CFrame = head.CFrame})
-                        tween:Play()
+	['AllNoFFKill'] = function()
+    if VariableTable['AllNoFFKill'] == true then
+        local Players = game:GetService("Players")
+        local LP = Players.LocalPlayer
+            
+        function fireshur()
+            local char = LP.Character
+            if char and char:FindFirstChild("Head") then
+                local Pos = (char.Head.CFrame + Vector3.new(0, 1000, 0)).Position
+                local descendants = Players:GetDescendants()
+                for _, Shur in pairs(descendants) do
+                    if Shur.Name == "Shuriken" then
+                        local hitEvent = Shur:FindFirstChild("HitEvent")
+                        if hitEvent then
+                            hitEvent:FireServer(Pos)
+                            if not VariableTable['ShurMultplr'] then
+                                game:GetService("RunService").PreRender:Wait()
+                            end
+                        end
                     end
                 end
+            end
+        end
+
+        --function1
+        function teleportKunaiToPlayerHead(kunai, player)
+            if player and player.Character and kunai and kunai:IsA("BasePart") then
+                local character = player.Character
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                local forceField = character:FindFirstChild("ForceField")
+                if humanoid and humanoid.Health > 0 and not forceField then
+                    local head = character:FindFirstChild("Head")
+                    if head then
+                        kunai.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                        kunai.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+                        kunai.CFrame = head.CFrame --CHANGE THIS WITH TWEENSERVICE
+                        firetouchinterest(kunai, head, 0)
+                        task.wait()
+                        firetouchinterest(kunai, head, 1)
+                        game.Debris:AddItem(kunai, 1)
+                        kunai:Destroy()
+                    end
+                end
+            end
+        end
+
+        --function2
+        function teleportKunaisToPlayers(kunais)
+            local players = Players:GetPlayers()
+            for i, kunai in ipairs(kunais) do
+                local playerIndex = (i - 1) % #players + 1
+                local player = players[playerIndex]
+                if player ~= LP and (not whitelist or not whitelist[player.Name]) and not table.find(permWhitelist, player.Name) then
+                    teleportKunaiToPlayerHead(kunai, player)
+                end
+            end
+        end
+
+        --function3
+        function checkForThrownKunais()
+            local thrownKunais = {}
+            for _, kunai in ipairs(workspace:GetChildren()) do
+                if kunai.Name == "ThrownKunai" then
+                    table.insert(thrownKunais, kunai)
+                end
+            end
+            if #thrownKunais > 0 then
+                teleportKunaisToPlayers(thrownKunais)
+            end
+        end
+
+        -- NEW: Function to check if there is a valid target for fireshur
+        local function hasValidTarget()
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LP and (not whitelist or not whitelist[player.Name]) and not table.find(permWhitelist, player.Name) then
+                    local char = player.Character
+                    if char then
+                        local hrp = char:FindFirstChild("HumanoidRootPart")
+                        local hum = char:FindFirstChildOfClass("Humanoid")
+                        local ff = char:FindFirstChild("ForceField")
+                        
+                        if hrp and hum and hum.Health > 0 and not ff then
+                            return true
+                        end
+                    end
+                end
+            end
+            return false
+        end
+
+        -- OPTIMIZED: Event-driven death touch check (No lag, completely removed from while loop)
+        local deathTouchConnection = nil
+        local hasDeathRespawned = false
+
+        local function setupDeathTouch()
+            -- Clean up previous connection if it exists
+            if deathTouchConnection then
+                deathTouchConnection:Disconnect()
+                deathTouchConnection = nil
+            end
+            hasDeathRespawned = false
+
+            local lpChar = LP.Character
+            if not lpChar then return end
+            local lpHum = lpChar:FindFirstChildOfClass("Humanoid")
+            local lpHRP = lpChar:FindFirstChild("HumanoidRootPart")
+            if not lpHum or not lpHRP then return end
+
+            -- Listen for physical touches on the HumanoidRootPart
+            deathTouchConnection = lpHRP.Touched:Connect(function(hit)
+                if hasDeathRespawned then return end
+                if lpHum.Health > 0 then return end -- Only process if we are actually dead
+
+                local hitChar = hit.Parent
+                local hitPlayer = Players:GetPlayerFromCharacter(hitChar)
+                
+                if hitPlayer and hitPlayer ~= LP then
+                    -- 1. WHITELIST CHECK: If they are whitelisted, ignore them completely
+                    if (whitelist and whitelist[hitPlayer.Name]) or table.find(permWhitelist, hitPlayer.Name) then
+                        return 
+                    end
+
+                    local ffRemovedConn
+                    local ancestryChangedConn
+
+                    -- Function to handle the actual respawn logic
+                    local function tryRespawn()
+                        if hasDeathRespawned then return false end
+                        
+                        -- 2. FORCEFIELD CHECK: Only proceed if they DON'T have a forcefield anymore
+                        if hitChar:FindFirstChild("ForceField") then
+                            return false
+                        end
+                        
+                        -- 3. STILL TOUCHING CHECK: Verify they are still within 3 studs of us
+                        local hitHRP = hitChar:FindFirstChild("HumanoidRootPart")
+                        if not hitHRP or not lpHRP then return false end
+                        
+                        if (hitHRP.Position - lpHRP.Position).Magnitude <= 3 then
+                            hasDeathRespawned = true
+                            
+                            -- Trigger exactly 5 times
+                            for i = 1, 5 do
+                                game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
+                            end
+                            
+                            -- Disconnect the main touch event so it doesn't trigger again
+                            if deathTouchConnection then
+                                deathTouchConnection:Disconnect()
+                                deathTouchConnection = nil
+                            end
+                            
+                            -- Clean up the waiting listeners
+                            if ffRemovedConn then ffRemovedConn:Disconnect() end
+                            if ancestryChangedConn then ancestryChangedConn:Disconnect() end
+                            return true
+                        end
+                        return false
+                    end
+
+                    -- Try to respawn immediately upon touch (in case they don't have a FF)
+                    if tryRespawn() then return end
+
+                    -- If they DO have a ForceField, we wait for them to remove it
+                    ffRemovedConn = hitChar.ChildRemoved:Connect(function(child)
+                        if child.Name == "ForceField" then
+                            -- They removed it! Check if they are still touching us
+                            tryRespawn()
+                        end
+                    end)
+
+                    -- Clean up the listener if the player's character is destroyed (e.g., they die or leave)
+                    ancestryChangedConn = hitChar.AncestryChanged:Connect(function()
+                        if hitChar.Parent == nil then
+                            if ffRemovedConn then ffRemovedConn:Disconnect() end
+                            if ancestryChangedConn then ancestryChangedConn:Disconnect() end
+                        end
+                    end)
+                end
             end)
-		elseif VariableTable['TweenShur'] == false then
-			if TWPlayerGui then
-				TWPlayerGui:Destroy()
-                TWPlayerGui = nil
-			end
-		end
-	end;
+        end
+
+        -- Setup the touch listener automatically when your character spawns
+        LP.CharacterAdded:Connect(function()
+            task.wait(0.5) -- Small wait to ensure HumanoidRootPart is fully loaded
+            setupDeathTouch()
+        end)
+        if LP.Character then
+            task.spawn(function()
+                task.wait(0.5)
+                setupDeathTouch()
+            end)
+        end
+
+        -- Function to check if spawned close to specific bad parts
+        local badSpawnNames = {
+            "SpawnPart17", "SpawnPart18", "SpawnPart26", "SpawnPart29",
+            "SpawnPart30", "SpawnPart32", "SpawnPart35", "SpawnPart36",
+            "SpawnPart44", "SpawnPart45", "SpawnPart47", "SpawnPart49"
+        }
+        
+        local lastBadSpawnTime = 0
+
+        local function checkBadSpawn()
+            if tick() - lastBadSpawnTime < 1.5 then return end 
+
+            local lpChar = LP.Character
+            local lpHRP = lpChar and lpChar:FindFirstChild("HumanoidRootPart")
+            if not lpHRP then return end
+
+            local spawnParts = workspace:FindFirstChild("SpawnParts")
+            if not spawnParts then return end
+
+            local lpPos = lpHRP.Position
+            for _, partName in ipairs(badSpawnNames) do
+                local part = spawnParts:FindFirstChild(partName)
+                if part and part:IsA("BasePart") then
+                    if (lpPos - part.Position).Magnitude <= 3 then
+                        for i = 1, VariableTable['CloneAmount'] do
+                            game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
+                        end
+                        lastBadSpawnTime = tick()
+                        break 
+                    end
+                end
+            end
+        end
+
+        local fireshurCount = 0
+
+        -- Main continuous loop (Much cleaner and lag-free now)
+        while VariableTable['AllNoFFKill'] == true do
+            checkForThrownKunais()
+            -- checkProximityAndRespawn() -- REMOVED FROM HERE
+            checkBadSpawn() 
+            
+            if hasValidTarget() then
+                fireshur()
+                fireshurCount = fireshurCount + 1 
+                
+                if fireshurCount >= 5 then
+                    task.wait(0.1) 
+                    
+                    if not workspace:FindFirstChild("ThrownKunai") then
+                        for i = 1, VariableTable['CloneAmount'] do 
+                            game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
+                        end
+                    end
+                    
+                    fireshurCount = 0 
+                end
+            else
+                fireshurCount = 0 
+            end
+            
+            task.wait()
+        end
+    end
+end;
 	['GotoPlayer'] = function() 
 		if VariableTable['GotoPlayer'] == true then
 			GTPlayerGui = Instance.new("ScreenGui")
@@ -15512,4 +15633,3 @@ if not AU[LP.Name] then
 	game:GetService("CoreGui").CleventHub:Destroy()
     return 
 end
-
