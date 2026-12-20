@@ -8936,11 +8936,15 @@ FunctionTable.VariableFunctions = {
     if VariableTable['AllNoFFKill'] == true then
         local Players = game:GetService("Players")
         local LP = Players.LocalPlayer
+
+		for i = 1, 10 do
+			 game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
+		end
             
         function fireshur()
             local char = LP.Character
             if char and char:FindFirstChild("Head") then
-                local Pos = (char.Head.CFrame + Vector3.new(0, 1000, 0)).Position
+                local Pos = (char.Head.CFrame + Vector3.new(0, 10000, 0)).Position
                 local descendants = Players:GetDescendants()
                 for _, Shur in pairs(descendants) do
                     if Shur.Name == "Shuriken" then
@@ -8967,9 +8971,16 @@ FunctionTable.VariableFunctions = {
                     if head then
                         kunai.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
                         kunai.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-                        kunai.CFrame = head.CFrame --CHANGE THIS WITH TWEENSERVICE
+						kunai.Anchored = true
+						kunai.CanQuery = false
+						kunai.CanCollide = false
+						kunai.CanTouch = false
+                        kunai.CFrame = head.CFrame
+						kunai.Anchored = false
+						kunai.CanCollide = true
+						kunai.CanTouch = true
                         firetouchinterest(kunai, head, 0)
-                        task.wait()
+                        task.wait(0.05)
                         firetouchinterest(kunai, head, 1)
                         game.Debris:AddItem(kunai, 1)
                         kunai:Destroy()
@@ -9150,7 +9161,7 @@ FunctionTable.VariableFunctions = {
                 local part = spawnParts:FindFirstChild(partName)
                 if part and part:IsA("BasePart") then
                     if (lpPos - part.Position).Magnitude <= 3 then
-                        for i = 1, VariableTable['CloneAmount'] do
+                        for i = 1, 10 do
                             game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
                         end
                         lastBadSpawnTime = tick()
@@ -9176,7 +9187,7 @@ FunctionTable.VariableFunctions = {
                     task.wait(0.1) 
                     
                     if not workspace:FindFirstChild("ThrownKunai") then
-                        for i = 1, VariableTable['CloneAmount'] do 
+                        for i = 1, 10 do 
                             game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
                         end
                     end
