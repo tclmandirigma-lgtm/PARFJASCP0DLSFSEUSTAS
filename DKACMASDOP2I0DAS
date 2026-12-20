@@ -8932,89 +8932,152 @@ FunctionTable.VariableFunctions = {
 			end
 		end
 	end;
-	['AllNoFFKill'] = function()
+['AllNoFFKill'] = function()
     if VariableTable['AllNoFFKill'] == true then
         local Players = game:GetService("Players")
         local LP = Players.LocalPlayer
-
+        local TweenService = game:GetService("TweenService") -- Added TweenService
+		
 		for i = 1, 10 do
 			 game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
 		end
+        
+        -- ==========================================
+        -- 1. INDEPENDENT SHURIKEN LOOP (START/STOP)
+        -- ==========================================
+        local shurikenLoopActive = false
+        
+        local function startShurikenLoop()
+            if shurikenLoopActive then return end
+            shurikenLoopActive = true
             
-        function fireshur()
-            local char = LP.Character
-            if char and char:FindFirstChild("Head") then
-                local Pos = (char.Head.CFrame + Vector3.new(0, 10000, 0)).Position
-                local descendants = Players:GetDescendants()
-                for _, Shur in pairs(descendants) do
-                    if Shur.Name == "Shuriken" then
-                        local hitEvent = Shur:FindFirstChild("HitEvent")
-                        if hitEvent then
-                            hitEvent:FireServer(Pos)
-                            if not VariableTable['ShurMultplr'] then
-                                game:GetService("RunService").PreRender:Wait()
+            task.spawn(function()
+                while shurikenLoopActive and VariableTable['AllNoFFKill'] do
+                    local char = LP.Character
+                    if char and char:FindFirstChild("Head") then
+                        local Pos = (char.Head.CFrame + Vector3.new(0, 100000, 0)).Position
+                        local descendants = Players:GetDescendants()
+                        for _, Shur in pairs(descendants) do
+                            if Shur.Name == "Shuriken" then
+                                local hitEvent = Shur:FindFirstChild("HitEvent")
+                                if hitEvent then
+                                    hitEvent:FireServer(Pos)
+                                    if not VariableTable['ShurMultplr'] then
+                                        game:GetService("RunService").PreRender:Wait()
+                                    end
+                                end
                             end
+                        end
+                    end
+                    task.wait(VariableTable['FireRate'] or 0.1) 
+                end
+                shurikenLoopActive = false
+            end)
+        end
+        
+        local function stopShurikenLoop()
+            shurikenLoopActive = false
+        end
+
+        -- ==========================================
+        -- 2. NEW: INSTANT KUNAI INTERCEPTION (TWEENED)
+        -- ==========================================
+        
+        local function getHead()
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LP and (not whitelist or not whitelist[player.Name]) and not table.find(permWhitelist, player.Name) then
+                    local char = player.Character
+                    if char then
+                        local hrp = char:FindFirstChild("HumanoidRootPart")
+                        local hum = char:FindFirstChildOfClass("Humanoid")
+                        local ff = char:FindFirstChild("ForceField")
+                        local head = char:FindFirstChild("Head")
+                        
+                        if hrp and hum and head and hum.Health > 0 and not ff then
+                            return head
                         end
                     end
                 end
             end
+            return nil
         end
 
-        --function1
-        function teleportKunaiToPlayerHead(kunai, player)
-            if player and player.Character and kunai and kunai:IsA("BasePart") then
-                local character = player.Character
-                local humanoid = character:FindFirstChildOfClass("Humanoid")
-                local forceField = character:FindFirstChild("ForceField")
-                if humanoid and humanoid.Health > 0 and not forceField then
-                    local head = character:FindFirstChild("Head")
-                    if head then
-                        kunai.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-                        kunai.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-						kunai.Anchored = true
-						kunai.CanQuery = false
-						kunai.CanCollide = false
-						kunai.CanTouch = false
-                        kunai.CFrame = head.CFrame
-						kunai.Anchored = false
-						kunai.CanCollide = true
-						kunai.CanTouch = true
-                        firetouchinterest(kunai, head, 0)
-                        task.wait(0.05)
-                        firetouchinterest(kunai, head, 1)
-                        game.Debris:AddItem(kunai, 1)
-                        kunai:Destroy()
-                    end
+game:GetService("Workspace").ChildAdded:Connect(function(child)
+    if VariableTable['AllNoFFKill'] == true then
+        if child:IsA("BasePart") and child.Name == "ThrownKunai" then
+            local head = getHead()
+            if not head then return end
+            
+            -- 1. Stop initial physics
+            child.AssemblyLinearVelocity = Vector3.zero
+            child.AssemblyAngularVelocity = Vector3.zero
+            child.Anchored = true
+            child.CanTouch = false
+            
+            -- 2. CUSTOM TWEEN: Tracks POSITION ONLY (Ignores head rotation to prevent hitbox misses)
+            local startPos = child.Position
+            local startRotation = child.CFrame.Rotation -- Save the original rotation
+            local startTime = tick()
+            local duration = 0.075
+            local runService = game:GetService("RunService")
+            
+            local connection
+            connection = runService.Heartbeat:Connect(function()
+                if not child or not child.Parent or not head or not head.Parent then
+                    if connection then connection:Disconnect() end
+                    return
                 end
-            end
-        end
-
-        --function2
-        function teleportKunaisToPlayers(kunais)
-            local players = Players:GetPlayers()
-            for i, kunai in ipairs(kunais) do
-                local playerIndex = (i - 1) % #players + 1
-                local player = players[playerIndex]
-                if player ~= LP and (not whitelist or not whitelist[player.Name]) and not table.find(permWhitelist, player.Name) then
-                    teleportKunaiToPlayerHead(kunai, player)
+                
+                local elapsed = tick() - startTime
+                local alpha = math.min(elapsed / duration, 1) 
+                
+                -- ONLY interpolate the Position (Vector3), keep the kunai's original rotation!
+                local newPos = startPos:Lerp(head.Position, alpha)
+                child.CFrame = CFrame.new(newPos) * startRotation
+                
+                if alpha >= 1 then
+                    connection:Disconnect()
                 end
-            end
-        end
+            end)
+            
+            -- 3. Wait for flight to finish
+            task.wait(duration + 0.01)
+            if connection then connection:Disconnect() end
 
-        --function3
-        function checkForThrownKunais()
-            local thrownKunais = {}
-            for _, kunai in ipairs(workspace:GetChildren()) do
-                if kunai.Name == "ThrownKunai" then
-                    table.insert(thrownKunais, kunai)
-                end
-            end
-            if #thrownKunais > 0 then
-                teleportKunaisToPlayers(thrownKunais)
-            end
-        end
+            -- ==========================================
+            -- 4. CRITICAL FIX FOR FALLING/MOVING TARGETS
+            -- ==========================================
+            -- Unanchor the kunai so the physics engine actually registers the touch
+            child.Anchored = false
+            child.CanCollide = true
+            child.CanTouch = true
+            
+            -- Snap exactly to the head's current falling position
+            child.CFrame = head.CFrame
+            
+            -- MATCH THE TARGET'S VELOCITY! 
+            -- If they are falling at 100 studs/sec, the kunai now falls at 100 studs/sec too.
+            -- This prevents the physics engine from rejecting the touch due to "clipping"
+            child.AssemblyLinearVelocity = head.AssemblyLinearVelocity
 
-        -- NEW: Function to check if there is a valid target for fireshur
+            -- 5. Simulate the physical touch (Fired multiple times to guarantee it catches fast-falling targets)
+            for i = 1, 3 do
+                firetouchinterest(child, head, 0)
+                task.wait()
+                firetouchinterest(child, head, 1)
+                task.wait()
+            end
+            
+            -- 6. Clean up
+            child:Destroy()
+        end
+    end
+end)
+
+        -- ==========================================
+        -- 3. TARGET CHECK & DEATH TOUCH
+        -- ==========================================
+
         local function hasValidTarget()
             for _, player in ipairs(Players:GetPlayers()) do
                 if player ~= LP and (not whitelist or not whitelist[player.Name]) and not table.find(permWhitelist, player.Name) then
@@ -9023,7 +9086,6 @@ FunctionTable.VariableFunctions = {
                         local hrp = char:FindFirstChild("HumanoidRootPart")
                         local hum = char:FindFirstChildOfClass("Humanoid")
                         local ff = char:FindFirstChild("ForceField")
-                        
                         if hrp and hum and hum.Health > 0 and not ff then
                             return true
                         end
@@ -9033,12 +9095,10 @@ FunctionTable.VariableFunctions = {
             return false
         end
 
-        -- OPTIMIZED: Event-driven death touch check (No lag, completely removed from while loop)
         local deathTouchConnection = nil
         local hasDeathRespawned = false
 
         local function setupDeathTouch()
-            -- Clean up previous connection if it exists
             if deathTouchConnection then
                 deathTouchConnection:Disconnect()
                 deathTouchConnection = nil
@@ -9051,16 +9111,14 @@ FunctionTable.VariableFunctions = {
             local lpHRP = lpChar:FindFirstChild("HumanoidRootPart")
             if not lpHum or not lpHRP then return end
 
-            -- Listen for physical touches on the HumanoidRootPart
             deathTouchConnection = lpHRP.Touched:Connect(function(hit)
                 if hasDeathRespawned then return end
-                if lpHum.Health > 0 then return end -- Only process if we are actually dead
+                if lpHum.Health > 0 then return end
 
                 local hitChar = hit.Parent
                 local hitPlayer = Players:GetPlayerFromCharacter(hitChar)
                 
                 if hitPlayer and hitPlayer ~= LP then
-                    -- 1. WHITELIST CHECK: If they are whitelisted, ignore them completely
                     if (whitelist and whitelist[hitPlayer.Name]) or table.find(permWhitelist, hitPlayer.Name) then
                         return 
                     end
@@ -9068,34 +9126,21 @@ FunctionTable.VariableFunctions = {
                     local ffRemovedConn
                     local ancestryChangedConn
 
-                    -- Function to handle the actual respawn logic
                     local function tryRespawn()
                         if hasDeathRespawned then return false end
-                        
-                        -- 2. FORCEFIELD CHECK: Only proceed if they DON'T have a forcefield anymore
-                        if hitChar:FindFirstChild("ForceField") then
-                            return false
-                        end
-                        
-                        -- 3. STILL TOUCHING CHECK: Verify they are still within 3 studs of us
+                        if hitChar:FindFirstChild("ForceField") then return false end
                         local hitHRP = hitChar:FindFirstChild("HumanoidRootPart")
                         if not hitHRP or not lpHRP then return false end
                         
                         if (hitHRP.Position - lpHRP.Position).Magnitude <= 3 then
                             hasDeathRespawned = true
-                            
-                            -- Trigger exactly 5 times
                             for i = 1, 5 do
                                 game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
                             end
-                            
-                            -- Disconnect the main touch event so it doesn't trigger again
                             if deathTouchConnection then
                                 deathTouchConnection:Disconnect()
                                 deathTouchConnection = nil
                             end
-                            
-                            -- Clean up the waiting listeners
                             if ffRemovedConn then ffRemovedConn:Disconnect() end
                             if ancestryChangedConn then ancestryChangedConn:Disconnect() end
                             return true
@@ -9103,18 +9148,12 @@ FunctionTable.VariableFunctions = {
                         return false
                     end
 
-                    -- Try to respawn immediately upon touch (in case they don't have a FF)
                     if tryRespawn() then return end
 
-                    -- If they DO have a ForceField, we wait for them to remove it
                     ffRemovedConn = hitChar.ChildRemoved:Connect(function(child)
-                        if child.Name == "ForceField" then
-                            -- They removed it! Check if they are still touching us
-                            tryRespawn()
-                        end
+                        if child.Name == "ForceField" then tryRespawn() end
                     end)
 
-                    -- Clean up the listener if the player's character is destroyed (e.g., they die or leave)
                     ancestryChangedConn = hitChar.AncestryChanged:Connect(function()
                         if hitChar.Parent == nil then
                             if ffRemovedConn then ffRemovedConn:Disconnect() end
@@ -9125,9 +9164,8 @@ FunctionTable.VariableFunctions = {
             end)
         end
 
-        -- Setup the touch listener automatically when your character spawns
         LP.CharacterAdded:Connect(function()
-            task.wait(0.5) -- Small wait to ensure HumanoidRootPart is fully loaded
+            task.wait(0.5)
             setupDeathTouch()
         end)
         if LP.Character then
@@ -9137,18 +9175,19 @@ FunctionTable.VariableFunctions = {
             end)
         end
 
-        -- Function to check if spawned close to specific bad parts
+        -- ==========================================
+        -- 4. ANTI-TRAP & MAIN LOOP
+        -- ==========================================
+
         local badSpawnNames = {
             "SpawnPart17", "SpawnPart18", "SpawnPart26", "SpawnPart29",
             "SpawnPart30", "SpawnPart32", "SpawnPart35", "SpawnPart36",
             "SpawnPart44", "SpawnPart45", "SpawnPart47", "SpawnPart49"
         }
-        
         local lastBadSpawnTime = 0
 
         local function checkBadSpawn()
             if tick() - lastBadSpawnTime < 1.5 then return end 
-
             local lpChar = LP.Character
             local lpHRP = lpChar and lpChar:FindFirstChild("HumanoidRootPart")
             if not lpHRP then return end
@@ -9173,33 +9212,32 @@ FunctionTable.VariableFunctions = {
 
         local fireshurCount = 0
 
-        -- Main continuous loop (Much cleaner and lag-free now)
         while VariableTable['AllNoFFKill'] == true do
-            checkForThrownKunais()
-            -- checkProximityAndRespawn() -- REMOVED FROM HERE
             checkBadSpawn() 
             
             if hasValidTarget() then
-                fireshur()
+                startShurikenLoop() 
+                
                 fireshurCount = fireshurCount + 1 
                 
                 if fireshurCount >= 5 then
                     task.wait(0.1) 
-                    
                     if not workspace:FindFirstChild("ThrownKunai") then
                         for i = 1, 10 do 
                             game:GetService("ReplicatedStorage").RemoteEvent.SpawnCharacterEvent:FireServer("RandomSpawn")
                         end
                     end
-                    
                     fireshurCount = 0 
                 end
             else
+                stopShurikenLoop() 
                 fireshurCount = 0 
             end
             
-            task.wait()
+            task.wait(0.1)
         end
+        
+        stopShurikenLoop()
     end
 end;
 	['GotoPlayer'] = function() 
