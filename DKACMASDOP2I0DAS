@@ -14613,7 +14613,7 @@ FunctionTable['ConnectTool'] = function(tool)
 		local isMobile = UserInputService.TouchEnabled and not UserInputService.MouseEnabled and not UserInputService.KeyboardEnabled
 		
 		-- Set Y position based on the device
-		local yPos = isMobile and 0.75 or 0.90
+		local yPos = isMobile and 0.725 or 0.90
 		-- ==========================================
 
 		-- 1. Prevent Duplicate GUIs
