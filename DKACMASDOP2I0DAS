@@ -14602,12 +14602,90 @@ end
 
 FunctionTable['ConnectTool'] = function(tool)
 	if tool.Name == "Train" then
-		tool.Equipped:Connect(function()
-			equipped = true
-		end)
-		tool.Unequipped:Connect(function()
-			equipped = false
-		end)
+		local player = game:GetService("Players").LocalPlayer
+		local playerGui = player:WaitForChild("PlayerGui")
+
+		-- 1. Prevent Duplicate GUIs
+		local NSGui = playerGui:FindFirstChild("NSGui")
+
+		if not NSGui then
+			NSGui = Instance.new("ScreenGui")
+			NSGui.Name = "NSGui"
+			NSGui.Parent = playerGui
+			NSGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+			NSGui.Enabled = false -- Start hidden until equipped
+
+			local TextLabel = Instance.new("TextLabel")
+			TextLabel.Parent = NSGui
+			TextLabel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			TextLabel.BackgroundTransparency = 1.000
+			TextLabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			TextLabel.BorderSizePixel = 0
+			TextLabel.Position = UDim2.new(0.405647397, 0, 0.842039824, 0)
+			
+			-- MADE THE SIZE BIGGER
+			TextLabel.Size = UDim2.new(0.3, 0, 0.08, 0) 
+			
+			TextLabel.Font = Enum.Font.GothamBold 
+			TextLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+			
+			-- TEXT SIZE SET TO 30
+			TextLabel.TextSize = 30.000 
+			
+			TextLabel.TextStrokeTransparency = 0.000
+			TextLabel.TextWrapped = true
+			TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+			local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint")
+			UIAspectRatioConstraint.Parent = TextLabel
+			UIAspectRatioConstraint.AspectRatio = 4.0 
+			UIAspectRatioConstraint.AspectType = Enum.AspectType.ScaleWithParentSize
+
+			-- ==========================================
+			-- NEW: FUNCTION TO ADD COMMAS TO NUMBERS
+			-- ==========================================
+			local function formatWithCommas(number)
+				local formatted = tostring(number)
+				local k
+				-- This loop finds every 3 digits and adds a comma before them
+				while true do  
+					formatted, k = string.gsub(formatted, "^(-?%d+)(%d%d%d)", '%1,%2')
+					if k == 0 then
+						break
+					end
+				end
+				return formatted
+			end
+
+			-- DYNAMIC TEXT LOGIC
+			local leaderstats = player:WaitForChild("leaderstats")
+			local ninjutsuValue = leaderstats:WaitForChild("Ninjutsu")
+
+			-- Function to update the text
+			local function updateNinjutsuText()
+				-- We wrap the value in the formatWithCommas function here!
+				TextLabel.Text = "Ninjutsu: " .. formatWithCommas(ninjutsuValue.Value)
+			end
+
+			-- Set the text initially
+			updateNinjutsuText()
+
+			-- Automatically update the text whenever the Ninjutsu value changes
+			ninjutsuValue.Changed:Connect(updateNinjutsuText)
+		end
+
+		-- 2. Prevent Duplicate Event Connections
+		if not tool:GetAttribute("NSGuiConnected") then
+			tool:SetAttribute("NSGuiConnected", true)
+
+			tool.Equipped:Connect(function()
+				NSGui.Enabled = true -- Show GUI
+			end)
+
+			tool.Unequipped:Connect(function()
+				NSGui.Enabled = false -- Hide GUI
+			end)
+		end
 	end
 end
 
