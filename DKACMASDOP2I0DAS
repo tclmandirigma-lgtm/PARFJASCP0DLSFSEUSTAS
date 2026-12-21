@@ -14623,26 +14623,23 @@ FunctionTable['ConnectTool'] = function(tool)
 			TextLabel.BorderSizePixel = 0
 			TextLabel.Position = UDim2.new(0.440647393, 0, 0.842039824, 0)
 			
-			-- MADE THE SIZE BIGGER
-			TextLabel.Size = UDim2.new(0.2, 0, 0.07, 0)
+			-- Initial size (will be updated dynamically by the script)
+			TextLabel.Size = UDim2.new(0, 200, 0, 40) 
 			
-			TextLabel.Font = Enum.Font.Fantasy -- Changed to Bold to look better at size 30
+			TextLabel.Font = Enum.Font.Fantasy 
 			TextLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
 			
 			-- TEXT SIZE SET TO 30
 			TextLabel.TextSize = 30.000 
 			
 			TextLabel.TextStrokeTransparency = 0.000
-			TextLabel.TextWrapped = true
+			TextLabel.TextWrapped = false -- Changed to false so it expands horizontally instead of wrapping
 			TextLabel.TextXAlignment = Enum.TextXAlignment.Left
 
-			local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint")
-			UIAspectRatioConstraint.Parent = TextLabel
-			UIAspectRatioConstraint.AspectRatio = 4.0 -- Adjusted slightly so the bigger text fits nicely
-			UIAspectRatioConstraint.AspectType = Enum.AspectType.ScaleWithParentSize
+			-- REMOVED UIAspectRatioConstraint so the label can freely resize its width
 
 			-- DYNAMIC TEXT LOGIC
-						local function formatWithCommas(number)
+			local function formatWithCommas(number)
 				local formatted = tostring(number)
 				local k
 				-- This loop finds every 3 digits and adds a comma before them
@@ -14655,14 +14652,24 @@ FunctionTable['ConnectTool'] = function(tool)
 				return formatted
 			end
 
-			-- DYNAMIC TEXT LOGIC
 			local leaderstats = player:WaitForChild("leaderstats")
 			local ninjutsuValue = leaderstats:WaitForChild("Ninjutsu")
 
-			-- Function to update the text
+			-- Function to update the text AND autosize the label
 			local function updateNinjutsuText()
-				-- We wrap the value in the formatWithCommas function here!
 				TextLabel.Text = "Ninjutsu: " .. formatWithCommas(ninjutsuValue.Value)
+				
+				-- AUTOSIZE LOGIC: Wait a tiny fraction of a second for the text to render, then resize
+				task.spawn(function()
+					task.wait(0.01) 
+					local padding = 20 -- Adds 20 pixels of empty space on the sides
+					local textWidth = TextLabel.TextBounds.X -- Measures the exact width of the text
+					
+					if textWidth > 0 then
+						-- Resizes the label width to perfectly fit the text + padding
+						TextLabel.Size = UDim2.new(0, textWidth + padding, 0, 40)
+					end
+				end)
 			end
 
 			-- Set the text initially
@@ -14670,6 +14677,15 @@ FunctionTable['ConnectTool'] = function(tool)
 
 			-- Automatically update the text whenever the Ninjutsu value changes
 			ninjutsuValue.Changed:Connect(updateNinjutsuText)
+			
+			-- Fallback: If the text bounds update slightly after the initial change, resize again
+			TextLabel:GetPropertyChangedSignal("TextBounds"):Connect(function()
+				local padding = 20
+				local textWidth = TextLabel.TextBounds.X
+				if textWidth > 0 then
+					TextLabel.Size = UDim2.new(0, textWidth + padding, 0, 40)
+				end
+			end)
 		end
 
 		-- 2. Prevent Duplicate Event Connections
