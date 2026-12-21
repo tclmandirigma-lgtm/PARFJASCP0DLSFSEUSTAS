@@ -14604,6 +14604,17 @@ FunctionTable['ConnectTool'] = function(tool)
 	if tool.Name == "Train" then
 		local player = game:GetService("Players").LocalPlayer
 		local playerGui = player:WaitForChild("PlayerGui")
+		
+		-- ==========================================
+		-- DEVICE DETECTION (MOBILE VS PC)
+		-- ==========================================
+		local UserInputService = game:GetService("UserInputService")
+		-- If it has touch, but NO mouse and NO keyboard, it's a mobile device
+		local isMobile = UserInputService.TouchEnabled and not UserInputService.MouseEnabled and not UserInputService.KeyboardEnabled
+		
+		-- Set Y position based on the device
+		local yPos = isMobile and 0.75 or 0.90
+		-- ==========================================
 
 		-- 1. Prevent Duplicate GUIs
 		local NSGui = playerGui:FindFirstChild("NSGui")
@@ -14624,9 +14635,9 @@ FunctionTable['ConnectTool'] = function(tool)
 			
 			-- CENTERING & POSITIONING LOGIC
 			TextLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-			TextLabel.Position = UDim2.new(0.5, 0, 0.85, 0) -- Moved up slightly to 0.85 so it's not cut off on mobile
+			TextLabel.Position = UDim2.new(0.5, 0, yPos, 0) -- Uses 0.75 for mobile, 0.90 for PC
 			
-			-- Initial size (Height is now 4% of screen height so it scales with mobile/PC)
+			-- Initial size (Height is 4% of screen height so it scales with mobile/PC)
 			TextLabel.Size = UDim2.new(0, 200, 0.04, 0) 
 			
 			TextLabel.Font = Enum.Font.Fantasy 
@@ -14636,7 +14647,7 @@ FunctionTable['ConnectTool'] = function(tool)
 			TextLabel.TextWrapped = false 
 			TextLabel.TextXAlignment = Enum.TextXAlignment.Center
 
-			-- NEW: Prevents the label from getting too big on mobile
+			-- Prevents the label from getting too big on mobile
 			local sizeConstraint = Instance.new("UISizeConstraint")
 			sizeConstraint.MaxSize = Vector2.new(500, 60) -- Caps width at 500px and height at 60px
 			sizeConstraint.Parent = TextLabel
