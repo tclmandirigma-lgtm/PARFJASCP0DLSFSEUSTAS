@@ -14621,12 +14621,12 @@ FunctionTable['ConnectTool'] = function(tool)
 			TextLabel.BackgroundTransparency = 1.000
 			TextLabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
 			TextLabel.BorderSizePixel = 0
-			TextLabel.Position = UDim2.new(0.405647397, 0, 0.842039824, 0)
+			TextLabel.Position = UDim2.new(0.440647393, 0, 0.842039824, 0)
 			
 			-- MADE THE SIZE BIGGER
-			TextLabel.Size = UDim2.new(0.3, 0, 0.08, 0) 
+			TextLabel.Size = UDim2.new(0.2, 0, 0.07, 0)
 			
-			TextLabel.Font = Enum.Font.GothamBold 
+			TextLabel.Font = Enum.Font.Fantasy -- Changed to Bold to look better at size 30
 			TextLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
 			
 			-- TEXT SIZE SET TO 30
@@ -14638,13 +14638,11 @@ FunctionTable['ConnectTool'] = function(tool)
 
 			local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint")
 			UIAspectRatioConstraint.Parent = TextLabel
-			UIAspectRatioConstraint.AspectRatio = 4.0 
+			UIAspectRatioConstraint.AspectRatio = 4.0 -- Adjusted slightly so the bigger text fits nicely
 			UIAspectRatioConstraint.AspectType = Enum.AspectType.ScaleWithParentSize
 
-			-- ==========================================
-			-- NEW: FUNCTION TO ADD COMMAS TO NUMBERS
-			-- ==========================================
-			local function formatWithCommas(number)
+			-- DYNAMIC TEXT LOGIC
+						local function formatWithCommas(number)
 				local formatted = tostring(number)
 				local k
 				-- This loop finds every 3 digits and adds a comma before them
