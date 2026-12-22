@@ -2760,7 +2760,7 @@ CTextLabel_19.BorderSizePixel = 0
 CTextLabel_19.Position = UDim2.new(0.0339095443, 0, 0.5, 0)
 CTextLabel_19.Size = UDim2.new(0.666090369, 0, 0.600000024, 0)
 CTextLabel_19.Font = Enum.Font.Fantasy
-CTextLabel_19.Text = "HeadSize:"
+CTextLabel_19.Text = "ShurPower:"
 CTextLabel_19.TextColor3 = Color3.fromRGB(255, 255, 255)
 CTextLabel_19.TextScaled = true
 CTextLabel_19.TextSize = 14.000
@@ -6874,7 +6874,7 @@ local VariableTable = {
 	['Antilag'] = false;
 	['HideFF'] = false;
 	['Commands'] = false;
-	['HeadSize'] = 5;
+	['ShurPower'] = 5;
 	['CloneAmount'] = 20;
 	['HitEventRate'] = 0.15;
 	['LoopDistance'] = 20;
@@ -9007,61 +9007,8 @@ game:GetService("Workspace").ChildAdded:Connect(function(child)
         if child:IsA("BasePart") and child.Name == "ThrownKunai" then
             local head = getHead()
             if not head then return end
-            
-            -- 1. Stop initial physics
-            child.AssemblyLinearVelocity = Vector3.zero
-            child.AssemblyAngularVelocity = Vector3.zero
-            child.Anchored = true
-            child.CanTouch = false
-            
-            -- 2. CUSTOM TWEEN: Tracks POSITION ONLY (Ignores head rotation to prevent hitbox misses)
-            local startPos = child.Position
-            local startRotation = child.CFrame.Rotation -- Save the original rotation
-            local startTime = tick()
-            local duration = 0.075
-            local runService = game:GetService("RunService")
-            
-            local connection
-            connection = runService.Heartbeat:Connect(function()
-                if not child or not child.Parent or not head or not head.Parent then
-                    if connection then connection:Disconnect() end
-                    return
-                end
-                
-                local elapsed = tick() - startTime
-                local alpha = math.min(elapsed / duration, 1) 
-                
-                -- ONLY interpolate the Position (Vector3), keep the kunai's original rotation!
-                local newPos = startPos:Lerp(head.Position, alpha)
-                child.CFrame = CFrame.new(newPos) * startRotation
-                
-                if alpha >= 1 then
-                    connection:Disconnect()
-                end
-            end)
-            
-            -- 3. Wait for flight to finish
-            task.wait(duration + 0.01)
-            if connection then connection:Disconnect() end
 
-            -- ==========================================
-            -- 4. CRITICAL FIX FOR FALLING/MOVING TARGETS
-            -- ==========================================
-            -- Unanchor the kunai so the physics engine actually registers the touch
-            child.Anchored = false
-            child.CanCollide = true
-            child.CanTouch = true
-            
-            -- Snap exactly to the head's current falling position
-            child.CFrame = head.CFrame
-            
-            -- MATCH THE TARGET'S VELOCITY! 
-            -- If they are falling at 100 studs/sec, the kunai now falls at 100 studs/sec too.
-            -- This prevents the physics engine from rejecting the touch due to "clipping"
-            child.AssemblyLinearVelocity = head.AssemblyLinearVelocity
-
-            -- 5. Simulate the physical touch (Fired multiple times to guarantee it catches fast-falling targets)
-            for i = 1, 3 do
+            for i = 1, VariableTable['ShurPower'] do
                 firetouchinterest(child, head, 0)
                 task.wait()
                 firetouchinterest(child, head, 1)
@@ -14100,7 +14047,7 @@ FunctionTable['SaveSettings'] = function()
             "TrainAmount",
             "TrainRate",
 			"AutoRespawn",
-			"HeadSize",
+			"ShurPower",
 			"CloneAmount",
 			"HitEventRate",
 			"LoopDistance",
