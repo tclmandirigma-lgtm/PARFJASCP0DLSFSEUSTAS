@@ -14551,16 +14551,14 @@ FunctionTable['ConnectTool'] = function(tool)
 	if tool.Name == "Train" then
 		local player = game:GetService("Players").LocalPlayer
 		local playerGui = player:WaitForChild("PlayerGui")
-		
-		-- ==========================================
-		-- DEVICE DETECTION (MOBILE VS PC)
-		-- ==========================================
+
 		local UserInputService = game:GetService("UserInputService")
 		-- If it has touch, but NO mouse and NO keyboard, it's a mobile device
 		local isMobile = UserInputService.TouchEnabled and not UserInputService.MouseEnabled and not UserInputService.KeyboardEnabled
 		
-		-- Set Y position based on the device
+		-- Set Y position and Text Size based on the device
 		local yPos = isMobile and 0.725 or 0.90
+		local textSize = isMobile and 20 or 30 -- NEW: 20 for mobile, 30 for PC
 		-- ==========================================
 
 		-- 1. Prevent Duplicate GUIs
@@ -14582,14 +14580,17 @@ FunctionTable['ConnectTool'] = function(tool)
 			
 			-- CENTERING & POSITIONING LOGIC
 			TextLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-			TextLabel.Position = UDim2.new(0.5, 0, yPos, 0) -- Uses 0.75 for mobile, 0.90 for PC
+			TextLabel.Position = UDim2.new(0.5, 0, yPos, 0) 
 			
 			-- Initial size (Height is 4% of screen height so it scales with mobile/PC)
 			TextLabel.Size = UDim2.new(0, 200, 0.04, 0) 
 			
 			TextLabel.Font = Enum.Font.Fantasy 
 			TextLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
-			TextLabel.TextSize = 30.000 
+			
+			-- APPLIES THE DYNAMIC TEXT SIZE HERE
+			TextLabel.TextSize = textSize 
+			
 			TextLabel.TextStrokeTransparency = 0.000
 			TextLabel.TextWrapped = false 
 			TextLabel.TextXAlignment = Enum.TextXAlignment.Center
