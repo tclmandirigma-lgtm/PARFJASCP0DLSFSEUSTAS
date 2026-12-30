@@ -15730,3 +15730,209 @@ if not AU[LP.Name] then
 	game:GetService("CoreGui").CleventHub:Destroy()
     return 
 end
+local Workspace = game:GetService("Workspace")
+
+workspace.FallenPartsDestroyHeight = -50000
+--// Helper function to find a specific Curve model by its current WorldPivot position
+local function getCurveByPosition(targetX, targetY, targetZ)
+	local tolerance = 20 -- 20 studs tolerance to safely identify the correct curve among the 3
+	for _, child in ipairs(Workspace.RandomModels:GetChildren()) do
+		if child.Name == "Curve" then
+			local pivotPos = child:GetPivot().Position
+			local distance = (pivotPos - Vector3.new(targetX, targetY, targetZ)).Magnitude
+			if distance < tolerance then
+				return child
+			end
+		end
+	end
+	warn("Could not find Curve near position: " .. targetX .. ", " .. targetY .. ", " .. targetZ)
+	return nil
+end
+
+--// 1. Custom Base Part
+local function createCustomBasePart()
+	local part = Instance.new("Part")
+	part.Name = "CustomBasePart"
+	part.Size = Vector3.new(426.25653076171875, 264.5809326171875, 256.89996337890625)
+	part.Color = Color3.fromRGB(99, 95, 98)
+	part.Material = Enum.Material.Slate
+	part.Anchored = true
+	local surfaceLight = Instance.new("SurfaceLight")
+	surfaceLight.Face = Enum.NormalId.Top
+	surfaceLight.Range = 120
+	surfaceLight.Parent = part
+	return part
+end
+
+--// 2. Replacement for [511]
+local function createPart511()
+	local part = Instance.new("Part")
+	part.Name = "CustomPart_511"
+	part.Size = Vector3.new(144.76589965820312, 0.7919999957084656, 119.66928100585938)
+	part.Color = Color3.fromRGB(27, 42, 53)
+	part.Material = Enum.Material.Slate
+	part.Anchored = true
+	return part
+end
+
+--// 3. Replacement for [515] (with 6-sided Texture)
+local function createPart515()
+	local part = Instance.new("Part")
+	part.Name = "CustomPart_515"
+	part.Size = Vector3.new(127.88190460205078, 0.6599999666213989, 103.91327667236328)
+	part.Color = Color3.fromRGB(99, 95, 98)
+	part.Material = Enum.Material.Plastic
+	part.Anchored = true
+	
+	-- Add texture to all 6 sides
+	local faces = {Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Top, Enum.NormalId.Bottom, Enum.NormalId.Left, Enum.NormalId.Right}
+	for _, face in ipairs(faces) do
+		local texture = Instance.new("Texture")
+		texture.Texture = "rbxassetid://161769175"
+		texture.Face = face
+		texture.Parent = part
+	end
+	
+	return part
+end
+
+--// 4. Replacement for [514] (with Top Decal)
+local function createPart514()
+	local part = Instance.new("Part")
+	part.Name = "CustomPart_514"
+	part.Size = Vector3.new(56.150657653808594, 0.19999998807907104, 56.83001708984375)
+	part.Transparency = 1
+	part.Anchored = true
+	
+	-- Add decal to the top face
+	local decal = Instance.new("Decal")
+	decal.Texture = "rbxassetid://1072270593"
+	decal.Face = Enum.NormalId.Top
+	decal.Parent = part
+	
+	return part
+end
+
+--// Helper function to clone and position the objects
+local function processClones()
+	-- Create a folder to hold all the cloned objects
+	local clonedFolder = Workspace:FindFirstChild("ClonedObjects")
+	if not clonedFolder then
+		clonedFolder = Instance.new("Folder")
+		clonedFolder.Name = "ClonedObjects"
+		clonedFolder.Parent = Workspace
+	else
+		-- Clears the folder if you run the script multiple times to prevent duplicates
+		clonedFolder:ClearAllChildren() 
+	end
+
+	-- Table containing all the objects, their target positions, rotations, and an "isException" flag
+	local cloneData = {
+		-- Custom generated parts
+		{ createCustomBasePart, Vector3.new(0, -640, 0), Vector3.new(0, 0, 0), false },
+		{ createPart511, Vector3.new(0, -507, 0), Vector3.new(0, 0, 0), false },
+		{ createPart515, Vector3.new(0, -506.5, 0), Vector3.new(0, 0, 0), false },
+		{ createPart514, Vector3.new(0, -506, 0), Vector3.new(0, 0, 0), false },
+		
+		{ function() return Workspace.ALL.BillyTemple end, Vector3.new(-150, -466, -60), Vector3.new(0, -135, 0), false },
+		{ function() return Workspace.ALL:GetChildren()[382] end, Vector3.new(-160, -485, 75), Vector3.new(0, 45, 0), false },
+		{ function() return Workspace.ALL:GetChildren()[245] end, Vector3.new(0, -505, -55), Vector3.new(0, 90, 0), false },
+		
+		-- EXCEPTION 1: ALL:GetChildren()[260]
+		{ function() return Workspace.ALL:GetChildren()[260] end, Vector3.new(5, -499.5, 53), Vector3.new(0, -90, 0), true },
+		
+		-- EXCEPTION 2: Shurikentrain (Updated to your latest coordinates)
+		{ function() return Workspace.ALL.Shurikentrain end, Vector3.new(35, -503, -120), Vector3.new(0, -90, -180), true },
+		
+		{ function() return Workspace.ALL["Shinmei torii"] end, Vector3.new(-75, -490, 0), Vector3.new(180, 90, 0), false },
+		{ function() return Workspace.ALL:GetChildren()[198] end, Vector3.new(150, -500, 0), Vector3.new(0, 90, 0), false },
+		{ function() return Workspace.ALL:GetChildren()[384] end, Vector3.new(150, -425, 0), Vector3.new(0, 90, 0), false },
+		{ function() return Workspace.ALL:GetChildren()[365] end, Vector3.new(132, -486, 0), Vector3.new(0, 90, 0), false },
+		
+		-- Trees
+		{ function() return Workspace.ALL["Tree[Give credit please]"] end, Vector3.new(-100, -470, 100), Vector3.new(255, 35, 0), false },
+		{ function() return Workspace.ALL["Tree[Give credit please]"] end, Vector3.new(100, -470, 100), Vector3.new(255, 35, 0), false },
+		{ function() return Workspace.ALL["Tree[Give credit please]"] end, Vector3.new(0, -470, 100), Vector3.new(255, 35, 0), false },
+		{ function() return Workspace.ALL["Tree[Give credit please]"] end, Vector3.new(100, -470, -100), Vector3.new(255, 35, 0), false },
+		{ function() return Workspace.ALL["Tree[Give credit please]"] end, Vector3.new(-100, -470, -100), Vector3.new(255, 35, 0), false },
+		{ function() return Workspace.ALL["Tree[Give credit please]"] end, Vector3.new(-175, -470, 0), Vector3.new(255, 35, 0), false },
+		
+		-- GetChildren()[587] instances
+		{ function() return Workspace.ALL:GetChildren()[587] end, Vector3.new(-71.5, -491, -59), Vector3.new(0, 0, 0), false },
+		{ function() return Workspace.ALL:GetChildren()[587] end, Vector3.new(-71.5, -491, 59), Vector3.new(0, 0, 0), false },
+		{ function() return Workspace.ALL:GetChildren()[587] end, Vector3.new(71.5, -491, 59), Vector3.new(0, 0, 0), false },
+		{ function() return Workspace.ALL:GetChildren()[587] end, Vector3.new(71.5, -491, -59), Vector3.new(0, 0, 0), false },
+		
+		-- Lanterns and Curves
+		{ function() return Workspace.NightLightParts.JapaneseLantern end, Vector3.new(0, -482, 0), Vector3.new(0, 90, 0), false },
+		
+		-- 1st Curve: Identified by checking its current world pivot position
+		{ function() return getCurveByPosition(-185.0552215576172, 121.53782653808594, -373.47674560546875) end, Vector3.new(0, -477, 59), Vector3.new(-90, -82.5, -90), false },
+		
+		-- 2nd Curve: Identified by checking its current world pivot position
+		{ function() return getCurveByPosition(-185.0552215576172, 121.53782653808594, -373.47674560546875) end, Vector3.new(0, -477, -59), Vector3.new(-90, -82.5, -90), false },
+		
+		-- EXCEPTION 3: RandomModels Curve (If you still need the 3rd one, you can add it here using the same checker)
+		{ function() return getCurveByPosition(-256.3677978515625, 121.56546783447266, -314.6859130859375) end, Vector3.new(71, -477, 56), Vector3.new(-9.5, 0, 0), true }, -- Adjusted placeholder coordinates for the 3rd curve checker
+		{ function() return getCurveByPosition(-256.3677978515625, 121.56546783447266, -314.6859130859375) end, Vector3.new(-71, -477, 56), Vector3.new(-9.5, 0, 0), true },
+	}
+
+	-- Loop through all data and apply the clones
+	for index, data in ipairs(cloneData) do
+		local getObjectFunc = data[1]
+		local targetPos = data[2]
+		local targetRot = data[3]
+		local isException = data[4] 
+
+		local success, originalObj = pcall(getObjectFunc)
+
+		if success and originalObj then
+			local clone = originalObj:Clone()
+
+			-- Anchor all parts to prevent physics from pushing them out of place
+			for _, part in ipairs(clone:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.Anchored = true
+				end
+			end
+			if clone:IsA("BasePart") then
+				clone.Anchored = true
+			end
+
+			-- SPECIAL FIX FOR THE EXCEPTIONS (Shurikentrain, etc.):
+			if isException and clone:IsA("Model") then
+				local primary = clone.PrimaryPart or clone:FindFirstChildWhichIsA("BasePart", true)
+				if primary then
+					clone.PrimaryPart = primary
+					clone.WorldPivot = primary.CFrame
+				end
+			end
+
+			-- Convert rotation from degrees to radians for CFrame
+			local radX = math.rad(targetRot.X)
+			local radY = math.rad(targetRot.Y)
+			local radZ = math.rad(targetRot.Z)
+
+			-- Create the final CFrame combining Position and Rotation
+			local finalCFrame = CFrame.new(targetPos) * CFrame.Angles(radX, radY, radZ)
+
+			-- Move the model to the exact CFrame
+			clone:PivotTo(finalCFrame)
+
+			-- Extra safety for single parts
+			if clone:IsA("BasePart") then
+				clone.CFrame = finalCFrame
+			end
+
+			-- Parent the clone to the new folder
+			clone.Parent = clonedFolder
+		else
+			warn("Skipped item " .. index .. ": Object not found or path is invalid.")
+		end
+	end
+	
+	print("Successfully cloned and positioned all objects inside the 'ClonedObjects' folder!")
+end
+
+-- Run the function
+processClones()
